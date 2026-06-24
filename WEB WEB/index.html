@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT PRANK OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --bg: #080c10;
+  --taskbar: rgba(10,15,20,.95);
+  --border: #1e3a2f;
+  --green: #00ff88;
+  --red: #ff2244;
+  --purple: #bf00ff;
+  --cyan: #00e5ff;
+  --text: #c9d1d9;
+  --muted: #4a5568;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:'Share Tech Mono',monospace;color:var(--text);background:#000;user-select:none;cursor:default}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ══ BOOT SCREEN ══ */
+#boot{
+  position:fixed;inset:0;z-index: index 9999;;
+  background:#080c10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  transition:opacity .5s;
+}
+#boot.hidden{opacity:0;pointer-events:none}
+#boot-logo{
+  font-family:'Orbitron','Arial Black',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;
+  color:var(--green);letter-spacing:6px;
+  text-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,136,.3);
+  animation:logo-pulse 1.2s infinite alternate;
+}
+@keyframes logo-pulse{from{text-shadow:0 0 20px var(--green)}to{text-shadow:0 0 40px var(--green),0 0 80px rgba(0,255,136,.3)}}
+#boot-ver{font-size:.6rem;letter-spacing:4px;color:var(--muted);margin-bottom:8px}
+#boot-bar-wrap{width:clamp(200px,40vw,320px);height:3px;background:#001a00;border:1px solid #003300}
+#boot-bar{height:100%;background:var(--green);box-shadow:0 0 8px var(--green);width:0%;transition:width .1s}
+#boot-msg{font-size:.6rem;color:var(--muted);letter-spacing:2px;height:16px}
+#boot-log{width:clamp(200px,40vw,320px);height:60px;overflow:hidden;margin-top:4px}
+.bl-line{font-size:.45rem;color:#003311;letter-spacing:1px;line-height:1.8}
+.bl-line.ok{color:#006622}
+
+/* ══ DESKTOP ══ */
+#desktop{
+  width:100vw;height:calc(100vh - 40px);
+  position:relative;overflow:hidden;z-index:0;
+  background:#080c10;
+  transition:background .4s;
+}
+/* wallpapers */
+.wp-grid{background-image:linear-gradient(rgba(0,255,136,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.04) 1px,transparent 1px);background-size:40px 40px}
+.wp-dark{background:#0a0a0f}
+.wp-blue{background:linear-gradient(135deg,#0a0a2e,#001a33)}
+.wp-red{background:linear-gradient(135deg,#1a0000,#330000)}
+.wp-matrix{background:#000;background-image:radial-gradient(ellipse at center,rgba(0,255,136,.06),transparent 70%)}
+
+/* scanlines */
+#desktop::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,.008) 2px,rgba(0,255,136,.008) 4px);
+  pointer-events:none;z-index:9998;
+}
+
+/* ── DESKTOP ICONS ── */
+#desk-icons{
+  display:flex;flex-wrap:wrap;align-content:flex-start;
+  padding:16px;gap:6px;width:100%;height:100%;
+}
+.di{
+  width:84px;padding:6px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;border:1px solid transparent;border-radius:4px;
+  transition:background .1s;text-align:center;
+}
+.di:hover{background:rgba(0,255,136,.06)}
+.di.sel{background:rgba(0,255,136,.1);border:1px dotted var(--green)}
+.di .ico{font-size:2.2rem;line-height:1;filter:drop-shadow(0 0 4px rgba(0,255,136,.1))}
+.di .lbl{font-size:.55rem;letter-spacing:1px;color:var(--text);text-shadow:1px 1px 2px #000;line-height:1.2;max-width:78px;word-break:break-word}
+
+/* ── CLOCK WIDGET ── */
+#clock-widget{
+  position:absolute;top:16px;right:16px;z-index:100;
+  text-align:right;pointer-events:none;
+}
+#cw-time{font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--green);text-shadow:0 0 10px rgba(0,255,136,.2);letter-spacing:2px}
+#cw-date{font-size:.55rem;color:var(--muted);letter-spacing:2px;margin-top:2px}
+
+#skull-btn{
+  position:absolute;top:16px;left:16px;z-index:100;
+  font-size:1.2rem;cursor:pointer;opacity:.12;transition:all .2s;background:none;border:none;
+}
+#skull-btn:hover{opacity:1;transform:scale(1.3)}
+@keyframes shake{0%,100%{transform:translate(0)}10%{transform:translate(-5px,3px)rotate(-4deg)}20%{transform:translate(5px,-3px)rotate(4deg)}30%{transform:translate(-4px,5px)rotate(-2deg)}40%{transform:translate(4px,-5px)rotate(2deg)}50%{transform:translate(-7px,2px)rotate(-6deg)}60%{transform:translate(7px,-2px)rotate(6deg)}}
+.shaking{animation:shake .5s ease}
+
+/* ── TASKBAR ── */
+#taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:40px;
+  background:var(--taskbar);border-top:1px solid var(--border);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;padding:0 4px;gap:2px;z-index:10000;
+}
+
+.tb-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;height:30px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-family:'Share Tech Mono',monospace;
+  font-size:.6rem;letter-spacing:1px;cursor:pointer;
+  border-radius:3px;transition:all .12s;flex-shrink:0;
+  white-space:nowrap;
+}
+.tb-btn:hover{background:rgba(0,255,136,.08);color:var(--text)}
+.tb-btn.on{background:rgba(0,255,136,.1);border-color:var(--green);color:var(--green)}
+.tb-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:none}
+.tb-btn.on .dot{display:inline-block;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+#tb-start{
+  font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;
+  letter-spacing:2px;color:var(--green);padding:5px 14px;
+}
+#tb-start:hover{background:rgba(0,255,136,.12);box-shadow:0 0 8px rgba(0,255,136,.1)}
+#tb-start.active{background:rgba(0,255,136,.15);border-color:var(--green)}
+
+#tb-back{color:var(--cyan);padding:5px 10px;font-size:.6rem;border-color:rgba(0,229,255,.15)}
+#tb-back:hover{background:rgba(0,229,255,.08);color:var(--cyan)}
+
+#tb-lock{color:var(--muted);padding:5px 8px;border:none;font-size:.7rem}
+#tb-lock:hover{color:var(--text)}
+
+#tb-apps{flex:1;display:flex;align-items:center;gap:2px;overflow:hidden;padding:0 4px}
+
+#tb-tray{
+  display:flex;align-items:center;gap:8px;padding:0 10px;
+  border-left:1px solid var(--border);flex-shrink:0;font-size:.55rem;color:var(--muted);
+}
+#tb-clock{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--green);letter-spacing:1px}
+#tb-vol{font-size:.7rem;cursor:pointer}
+#tb-vol:hover{color:var(--text)}
+
+/* ── START MENU ── */
+#start-menu{
+  position:fixed;bottom:42px;left:4px;
+  width:300px;max-height:70vh;
+  background:rgba(8,12,16,.98);border:1px solid var(--border);border-radius:6px;
+  box-shadow:0 0 30px rgba(0,0,0,.6);
+  display:none;z-index:10001;overflow:hidden;backdrop-filter:blur(16px);
+}
+#start-menu.open{display:flex;flex-direction:column}
+.sm-hdr{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;
+  color:var(--green);letter-spacing:3px;display:flex;align-items:center;gap:8px;
+}
+.sm-body{flex:1;overflow-y:auto;padding:4px 0}
+.sm-item{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 16px;cursor:pointer;font-size:.65rem;letter-spacing:1px;
+  color:var(--text);transition:all .1s;
+}
+.sm-item:hover{background:rgba(0,255,136,.07);color:var(--green)}
+.sm-item .ico{font-size:1.1rem;width:24px;text-align:center}
+.sm-item .desc{font-size:.5rem;color:var(--muted);margin-top:1px}
+.sm-sep{height:1px;background:var(--border);margin:3px 12px}
+.sm-ftr{
+  border-top:1px solid var(--border);padding:8px 16px;
+  display:flex;justify-content:space-between;font-size:.5rem;color:var(--muted);
+}
+
+/* ── CONTEXT MENU ── */
+#ctx-menu{
+  position:fixed;background:rgba(8,12,16,.98);border:1px solid var(--border);
+  border-radius:4px;box-shadow:0 0 20px rgba(0,0,0,.5);
+  display:none;z-index:20000;min-width:170px;padding:4px 0;backdrop-filter:blur(12px);
+}
+#ctx-menu.open{display:block}
+.ctx-item{
+  padding:5px 14px;font-size:.6rem;letter-spacing:1px;cursor:pointer;
+  color:var(--text);transition:all .1s;display:flex;align-items:center;gap:8px;
+}
+.ctx-item:hover{background:rgba(0,255,136,.07);color:var(--green)}
+.ctx-sep{height:1px;background:var(--border);margin:3px 10px}
+
+/* ── WINDOWS (SPA) ── */
+.win{
+  position:absolute;background:rgba(8,12,16,.98);
+  border:1px solid var(--border);border-radius:5px;
+  display:flex;flex-direction:column;
+  box-shadow:0 0 40px rgba(0,0,0,.5),0 0 0 1px rgba(0,255,136,.04);
+  min-width:260px;min-height:140px;
+  animation:win-in .15s ease;
+}
+@keyframes win-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.win.focus{border-color:rgba(0,255,136,.3);z-index:500}
+.win-titlebar{
+  height:28px;background:rgba(0,10,0,.5);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 6px;gap:4px;cursor:move;flex-shrink:0;
+}
+.win-tb-btn{
+  width:12px;height:12px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:6px;color:#0005;
+}
+.wtb-close{background:#ff5f57}.wtb-close:hover{background:#ff3b30}
+.wtb-min{background:#febc2e}.wtb-min:hover{background:#ffaa00}
+.wtb-max{background:#2cc95b}.wtb-max:hover{background:#00ff41}
+.win-title{
+  flex:1;text-align:center;font-size:.55rem;color:var(--muted);
+  letter-spacing:2px;pointer-events:none;overflow:hidden;white-space:nowrap;
+}
+.win-body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.win-body iframe{width:100%;height:100%;border:none;background:#fff}
+.win-inline{flex:1;overflow-y:auto;padding:12px;font-size:.7rem;line-height:1.6}
+
+/* ── LOCK SCREEN ── */
+#lock-screen{
+  position:fixed;inset:0;z-index:90000;
+  background:linear-gradient(135deg,#0a0a1a,#001a0a);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+}
+#lock-screen.show{display:flex}
+#lock-time{font-family:'Orbitron',monospace;font-size:3rem;color:var(--text);letter-spacing:4px}
+#lock-date{font-size:.7rem;color:var(--muted);letter-spacing:3px}
+#lock-avatar{font-size:3rem;margin-bottom:4px}
+#lock-input{
+  background:rgba(0,10,0,.6);border:1px solid var(--border);
+  color:var(--green);font-family:'Share Tech Mono',monospace;
+  font-size:.9rem;padding:8px 14px;width:180px;text-align:center;
+  outline:none;letter-spacing:2px;
+}
+#lock-input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(0,255,136,.15)}
+#lock-err{font-size:.55rem;color:var(--red);height:16px;letter-spacing:1px}
+#lock-hint{font-size:.5rem;color:var(--muted);cursor:pointer;border-bottom:1px dotted var(--muted)}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:48px;right:14px;
+  background:rgba(8,12,16,.95);border:1px solid var(--border);
+  border-left:3px solid var(--green);padding:10px 16px;
+  font-size:.65rem;color:var(--text);border-radius:4px;
+  z-index:5000;transform:translateY(16px);opacity:0;
+  transition:all .3s;pointer-events:none;max-width:260px;backdrop-filter:blur(8px);
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast .tt{color:var(--green);font-weight:bold;letter-spacing:2px;margin-bottom:3px;font-size:.6rem}
+
+/* ── TRAY POPUPS ── */
+#cal-popup,#vol-popup{
+  position:fixed;bottom:44px;z-index:1001;
+  background:rgba(8,12,16,.98);border:1px solid var(--border);
+  border-radius:5px;padding:8px;display:none;
+  box-shadow:0 -4px 20px rgba(0,0,0,.5);
+}
+#cal-popup{right:70px}
+#vol-popup{right:16px}
+#cal-popup.show,#vol-popup.show{display:block}
+#cal-hdr{
+  font-size:.6rem;font-weight:bold;color:var(--green);
+  text-align:center;padding:4px 8px;margin-bottom:4px;
+}
+#cal-grid{
+  display:grid;grid-template-columns:repeat(7,28px);
+  gap:2px;font-size:.5rem;
+}
+#cal-grid span{
+  text-align:center;padding:3px 0;border-radius:2px;color:var(--muted);
+}
+#cal-grid span.dw{color:#555;font-size:.45rem}
+#cal-grid span.td{color:var(--text);background:rgba(0,255,136,.05)}
+#cal-grid span.today{color:var(--green);background:rgba(0,255,136,.15);font-weight:bold}
+
+/* ── NOTIFICATIONS ── */
+#notif-container{
+  position:fixed;bottom:50px;right:16px;z-index:2000;
+  display:flex;flex-direction:column-reverse;gap:6px;
+  pointer-events:none;
+}
+.notif{
+  background:rgba(8,12,16,.95);border:1px solid var(--border);
+  border-radius:4px;padding:8px 12px;font-size:.5rem;
+  width:200px;box-shadow:0 0 15px rgba(0,0,0,.4);
+  animation:notif-in .3s ease;backdrop-filter:blur(4px);
+  pointer-events:auto;cursor:pointer;
+}
+@keyframes notif-in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.notif .nt{font-weight:bold;color:var(--green);margin-bottom:2px}
+.notif .nm{color:var(--muted)}
+
+/* ── MATRIX RAIN ── */
+#matrix-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;
+  opacity:0;transition:opacity .5s;pointer-events:none;
+}
+#matrix-canvas.active{opacity:.15}
+
+/* ── SCREENSAVER ── */
+#ss-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;
+  background:#000;display:none;flex-direction:column;
+  align-items:center;justify-content:center;cursor:none;
+}
+#ss-overlay.show{display:flex}
+#ss-overlay #ss-clock{
+  font-family:'Orbitron',monospace;font-size:4rem;
+  color:var(--green);text-shadow:0 0 30px rgba(0,255,136,.3);
+  letter-spacing:6px;
+}
+
+/* ── BSOD OVERLAY ── */
+#bsod-overlay{
+  position:fixed;inset:0;z-index:10000;
+  background:#0a7bcc;color:#fff;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Segoe UI',Arial,sans-serif;
+}
+#bsod-overlay.show{display:flex}
+
+/* ── HACKER WARNING ── */
+#hack-warn{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+#hack-warn.show{display:flex}
+#hw-box{
+  background:rgba(20,0,0,.95);border:2px solid var(--red);
+  border-radius:8px;padding:24px 32px;text-align:center;
+  box-shadow:0 0 60px rgba(255,0,0,.2);
+  animation:win-in .2s ease;
+}
+
+/* ── OPTIMIZING OVERLAY ── */
+#optimize-overlay{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(0,5,0,.92);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+#optimize-overlay.show{display:flex}
+
+/* ── DESKTOP PET ── */
+#desk-pet{
+  transition:all .15s linear !important;
+  filter:drop-shadow(0 0 6px rgba(0,255,136,.3));
+  transform:scaleX(-1);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .di{width:68px}.di .ico{font-size:1.6rem}
+  #start-menu{width:240px;left:2px}
+  #cw-time{font-size:.9rem}
+  #lock-time{font-size:2rem}
+  #tb-start{padding:4px 8px;font-size:.55rem}
+  .tb-btn{padding:4px 6px;font-size:.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div id="boot-logo">PROJECT PRANK</div>
+  <div id="boot-ver">OS v2.0 — CLASSIFIED BUILD</div>
+  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+  <div id="boot-msg">Initializing subsystems...</div>
+  <div id="boot-log"></div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div id="lock-time"></div>
+  <div id="lock-date"></div>
+  <div id="lock-avatar">👤</div>
+  <input id="lock-input" type="password" placeholder="Enter PIN" maxlength="20" autocomplete="off">
+  <div id="lock-err"></div>
+  <span id="lock-hint" onclick="showToast('HINT','Try: prank (or any key really)')">Forgot PIN?</span>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop" class="wp-grid" oncontextmenu="openCtx(event);return false" onclick="closeCtx()">
+  <div id="desk-icons"></div>
+  <button id="skull-btn" onclick="skullPrank()">☠️</button>
+  <div id="clock-widget">
+    <div id="cw-time">00:00:00</div>
+    <div id="cw-date">--- --- -- ----</div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="actArrange()">🗂️ Arrange Icons</div>
+  <div class="ctx-item" onclick="actRefresh()">🔄 Refresh</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="actWallpaper()">🖼️ Change Wallpaper</div>
+  <div class="ctx-item" onclick="toggleLock()">🔒 Lock Screen</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="togglePet()">💀 Desktop Pet</div>
+  <div class="ctx-item" onclick="toggleFX()">🌧️ Screen Effects</div>
+  <div class="ctx-item" onclick="toggleWebcamLED()">📷 Webcam LED</div>
+  <div class="ctx-item" onclick="toggleAsh()">🌫️ Snow/Ash</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="showHackerWarning()">🚨 Hacker Warning</div>
+  <div class="ctx-item" onclick="showOptimizing()">🛠️ Optimize PC</div>
+  <div class="ctx-item" onclick="popupFlood()">💥 Popup Flood</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="actAbout()">ℹ️ About</div>
+  <div class="ctx-item" onclick="toggleFullscreen()">⛶ Fullscreen</div>
+</div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <button class="tb-btn" id="tb-back" onclick="goBack()">← BACK</button>
+  <button class="tb-btn" id="tb-start" onclick="toggleStart()">⊞ START</button>
+  <div id="tb-apps"></div>
+  <div id="tb-tray">
+    <span id="tb-vol" onclick="toggleMute()">🔊</span>
+    <span id="tb-clock">00:00</span>
+    <button class="tb-btn" id="tb-lock" onclick="toggleLock()">🔒</button>
+  </div>
+</div>
+
+<!-- START MENU -->
+<div id="start-menu">
+  <div class="sm-hdr">⊞ PROJECT PRANK</div>
+  <div class="sm-body" id="smBody"></div>
+  <div class="sm-ftr">
+    <span>☠️ v2.0</span>
+    <span id="sm-clock"></span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><div class="tt" id="toastTitle"></div><div id="toastMsg"></div></div>
+
+<!-- TRAY POPUPS -->
+<div id="cal-popup">
+  <div id="cal-hdr"></div>
+  <div id="cal-grid"></div>
+  <div style="padding:4px;text-align:center;font-size:.45rem;color:var(--muted)">📅 Click to close</div>
+</div>
+<div id="vol-popup">
+  <div style="font-size:.5rem;color:var(--muted);margin-bottom:4px">🔊 Volume</div>
+  <input type="range" min="0" max="100" value="50" id="vol-slider" style="width:100px;accent-color:var(--green)">
+  <div style="font-size:.45rem;color:var(--muted);margin-top:4px">Master: <span id="vol-pct">50</span>%</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif-container"></div>
+
+<!-- MATRIX RAIN CANVAS -->
+<canvas id="matrix-canvas"></canvas>
+
+<!-- SCREENSAVER OVERLAY -->
+<div id="ss-overlay">
+  <div id="ss-clock">00:00:00</div>
+  <div style="font-size:.7rem;color:var(--muted);margin-top:10px;letter-spacing:4px">MOVE MOUSE TO WAKE</div>
+</div>
+
+<!-- BSOD OVERLAY -->
+<div id="bsod-overlay">
+  <div style="font-size:4rem;font-weight:bold;margin-bottom:10px;font-family:Arial,sans-serif" id="bsod-sad">:(</div>
+  <div style="font-size:.8rem;margin-bottom:20px;font-family:Arial,sans-serif">Your PC ran into a problem and needs to restart.</div>
+  <div style="font-size:.6rem;line-height:1.6;font-family:Arial,sans-serif;max-width:500px;text-align:center">
+    <div>Stop code: CRITICAL_PRANK_FAILURE</div>
+    <div>What failed: phantom_os.sys</div>
+    <div style="margin-top:12px;font-size:.5rem">Collecting some error info... just kidding, this is a prank.</div>
+    <div style="margin-top:6px;font-size:.5rem">Press ESC to dismiss</div>
+  </div>
+</div>
+
+<!-- HACKER WARNING OVERLAY -->
+<div id="hack-warn">
+  <div id="hw-box">
+    <div style="font-size:1.2rem;margin-bottom:4px">🚨</div>
+    <div id="hw-title" style="font-size:.8rem;font-weight:bold;color:var(--red);margin-bottom:8px;letter-spacing:2px">INTRUSION ALERT</div>
+    <div style="font-size:.6rem;color:var(--muted);margin-bottom:6px">Unauthorized connection detected from:</div>
+    <div style="font-size:.7rem;color:var(--orange);font-family:monospace;margin-bottom:12px" id="hw-ip">192.168.1.105</div>
+    <div style="font-size:.5rem;color:var(--muted)">Your IP address has been exposed.</div>
+    <div style="font-size:.45rem;color:#440000;margin-top:6px">(Just kidding. This is a harmless prank.)</div>
+  </div>
+</div>
+
+<!-- OPTIMIZING OVERLAY -->
+<div id="optimize-overlay">
+  <div style="text-align:center">
+    <div style="font-size:1.5rem;margin-bottom:8px">🛠️</div>
+    <div style="font-size:.7rem;color:var(--green);margin-bottom:4px;letter-spacing:2px">OPTIMIZING YOUR PC</div>
+    <div style="font-size:.5rem;color:var(--muted);margin-bottom:12px" id="opt-msg">Scanning registry...</div>
+    <div style="width:300px;height:4px;background:#001a00;border:1px solid #003300;margin:0 auto 8px">
+      <div id="opt-bar" style="height:100%;width:0%;background:var(--green);transition:width .2s"></div>
+    </div>
+    <div style="font-size:.55rem;color:var(--muted)"><span id="opt-tx">0.0</span>%</div>
+    <div style="font-size:.45rem;color:#440000;margin-top:12px">Close this window to stop. (Or don't, it's infinite.)</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+console.log('PRANK OS: Script started');
+/* ════════════════════════════════════════════
+   PROJECT PRANK OS v2.0 — Core
+   ════════════════════════════════════════════ */
+
+// ── APP DEFINITIONS ──
+const APPS = [
+  {id:'hub'     ,ico:'🧰',lbl:'Project Hub'   ,page:'hub.html'                   ,desc:'All Modules Launcher'},
+  {id:'phantom' ,ico:'👻',lbl:'Phantom OS'    ,page:''                           ,desc:'Fake Hacker OS', inline:true},
+  {id:'win4'    ,ico:'🪟',lbl:'Windows 4'     ,page:''                           ,desc:'Retro Fake OS', inline:true},
+  {id:'hacker'  ,ico:'📱',lbl:'Number Hacker' ,page:''                           ,desc:'Fake Phone Hack', inline:true},
+  {id:'bsod'    ,ico:'💀',lbl:'BSOD'          ,page:''                           ,desc:'Blue Screen', inline:true},
+  {id:'defender',ico:'🛡️',lbl:'Defender'      ,page:''                           ,desc:'Fake Antivirus', inline:true},
+  {id:'update'  ,ico:'🔄',lbl:'Win Update'    ,page:''                           ,desc:'Fake Updater', inline:true},
+  {id:'webcam'  ,ico:'📷',lbl:'Webcam Spy'    ,page:''                           ,desc:'Fake Camera', inline:true},
+  {id:'format'  ,ico:'💾',lbl:'Disk Formatter',page:''                           ,desc:'Fake Format', inline:true},
+  {id:'login'   ,ico:'🔐',lbl:'Fake Login'    ,page:''                           ,desc:'Fake Login Screen', inline:true},
+  {id:'spam'    ,ico:'💥',lbl:'Error Spam'    ,page:''                           ,desc:'Endless Errors', inline:true},
+  {id:'notepad' ,ico:'📝',lbl:'Notepad'       ,page:''                           ,desc:'Simple Text Editor', inline:true},
+  {id:'taskmgr' ,ico:'⚡',lbl:'Task Manager'  ,page:''                           ,desc:'Fake Process List', inline:true},
+  {id:'settings',ico:'⚙️',lbl:'Settings'      ,page:''                           ,desc:'System Settings', inline:true},
+  {id:'about'   ,ico:'ℹ️',lbl:'About'         ,page:''                           ,desc:'System Info', inline:true},
+  {id:'browser' ,ico:'🌐',lbl:'Browser Hijack',page:''                           ,desc:'Fake Hijack Alert', inline:true},
+  {id:'ransom'  ,ico:'💰',lbl:'Ransomware'    ,page:''                           ,desc:'Fake Encryption', inline:true},
+  {id:'printer' ,ico:'🖨️',lbl:'Printer Spam'  ,page:''                           ,desc:'Fake Print Flood', inline:true},
+  {id:'explorer',ico:'📁',lbl:'File Explorer' ,page:''                           ,desc:'Fake File Browser', inline:true},
+  {id:'terminal',ico:'💻',lbl:'Terminal'      ,page:''                           ,desc:'Fake CMD', inline:true},
+  {id:'calc'    ,ico:'🔢',lbl:'Calculator'    ,page:''                           ,desc:'Wrong Math', inline:true},
+  {id:'registry',ico:'📋',lbl:'Registry Editor',page:''                          ,desc:'Fake Regedit', inline:true},
+  {id:'startup' ,ico:'🚀',lbl:'Startup Programs',page:''                         ,desc:'Fake Auto-start', inline:true},
+  {id:'network' ,ico:'📡',lbl:'Net Monitor'   ,page:''                           ,desc:'Fake Traffic', inline:true},
+];
+
+// ── BOOT ──
+const BOOT_MSGS=[
+  ['Loading PROJECT PRANK kernel...','ok'],
+  ['Initializing window manager...','ok'],
+  ['Loading prank modules (12 active)...','ok'],
+  ['Establishing secure prank tunnel...','ok'],
+  ['All systems nominal. Ready to prank.','ok'],
+];
+let bootPct=0,bootMI=0;
+const $=id=>document.getElementById(id);
+function dismissBoot(){
+  const b=$('boot');
+  if(b&&!b.classList.contains('hidden'))b.classList.add('hidden');
+}
+const bootIV=setInterval(()=>{
+  bootPct+=Math.random()*4+2;
+  if(bootPct>=100){bootPct=100;clearInterval(bootIV);setTimeout(dismissBoot,300)}
+  const bar=$('boot-bar');if(bar)bar.style.width=bootPct.toFixed(0)+'%';
+  if(bootMI<BOOT_MSGS.length&&bootPct>bootMI*(100/BOOT_MSGS.length)){
+    const m=BOOT_MSGS[bootMI];
+    const msg=$('boot-msg');if(msg)msg.textContent=m[0];
+    const d=document.createElement('div');d.className='bl-line '+m[1];
+    d.textContent='['+m[1].toUpperCase()+'] '+m[0];
+    const log=$('boot-log');if(log)log.appendChild(d);bootMI++;
+  }
+},30);
+// Safety: dismiss boot after 4 seconds no matter what
+setTimeout(dismissBoot,4000);
+
+// ── SOUND ──
+let muted=false;
+function toggleMute(){muted=!muted;document.getElementById('tb-vol').textContent=muted?'🔇':'🔊';showToast('SOUND',muted?'Muted':'Unmuted');}
+function beep(freq=880,dur=80,vol=.08){
+  if(muted)return;
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur/1000);o.start();o.stop(ac.currentTime+dur/1000)}catch(e){}
+}
+function playStartup(){
+  if(muted)return;
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)();
+    [[440,.12,.06],[554,.24,.07],[659,.36,.08],[880,.5,.1]].forEach(([f,d,v],i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+      o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+i*.12);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.12+d/1000);
+      o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+d/1000);
+    });
+  }catch(e){}
+}
+setTimeout(playStartup,1500);
+
+// ── CLOCK ──
+function updateClock(){
+  const n=new Date();
+  document.getElementById('cw-time').textContent=n.toLocaleTimeString('en-US',{hour12:false});
+  document.getElementById('cw-date').textContent=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('tb-clock').textContent=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false});
+  document.getElementById('sm-clock').textContent=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+updateClock();setInterval(updateClock,1000);
+
+// ── DESKTOP ICONS ──
+function renderDesktop(){
+  const c=document.getElementById('desk-icons');
+  APPS.forEach(a=>{
+    const el=document.createElement('div');el.className='di';el.dataset.app=a.id;
+    el.innerHTML=`<div class="ico">${a.ico}</div><div class="lbl">${a.lbl}</div>`;
+    el.onclick=e=>{document.querySelectorAll('.di').forEach(d=>d.classList.remove('sel'));el.classList.add('sel')};
+    el.ondblclick=()=>{beep(660,60);openApp(a)};
+    c.appendChild(el);
+  });
+}
+
+// ── START MENU ──
+function renderStartMenu(){
+  const b=document.getElementById('smBody');b.innerHTML='';
+  APPS.forEach((a,i)=>{
+    if(i===6){const s=document.createElement('div');s.className='sm-sep';b.appendChild(s)}
+    const el=document.createElement('div');el.className='sm-item';
+    el.innerHTML=`<span class="ico">${a.ico}</span><div><div>${a.lbl}</div><div class="desc">${a.desc}</div></div>`;
+    el.onclick=()=>{closeStart();beep(550,50);openApp(a)};
+    b.appendChild(el);
+  });
+  const s=document.createElement('div');s.className='sm-sep';b.appendChild(s);
+  const sh=document.createElement('div');sh.className='sm-item';
+  sh.innerHTML=`<span class="ico">🔌</span><div><div>Shut Down</div><div class="desc">Just kidding. Nothing happens.</div></div>`;
+  sh.onclick=()=>{closeStart();showToast('SHUT DOWN','Nice try. ☠️')};
+  b.appendChild(sh);
+}
+
+let startOpen=false;
+function toggleStart(){startOpen=!startOpen;document.getElementById('start-menu').classList.toggle('open',startOpen);document.getElementById('tb-start').classList.toggle('active',startOpen);if(startOpen)beep(440,40)}
+function closeStart(){startOpen=false;document.getElementById('start-menu').classList.remove('open');document.getElementById('tb-start').classList.remove('active')}
+
+// ── WINDOW MANAGER (SPA) ──
+let winZ=100,wins={};
+function openApp(app){
+  if(app.page&&!app.inline){
+    showToast('LAUNCHING',app.lbl+'...');
+    beep(660,60);
+    setTimeout(()=>window.location.href=app.page,350);
+    return;
+  }
+  if(wins[app.id]){focusWin(app.id);return;}
+  const ws=document.getElementById('desk-icons');
+  const w=document.createElement('div');w.className='win';w.id='w-'+app.id;
+  const big=['phantom','win4','hacker','bsod','defender'];
+  const ww=big.includes(app.id)?620:420,wh=big.includes(app.id)?500:340;
+  w.style.cssText=`left:${60+Object.keys(wins).length*20}px;top:${40+Object.keys(wins).length*20}px;width:${ww}px;height:${wh}px;z-index:${++winZ}`;
+  w.innerHTML=`<div class="win-titlebar"><button class="win-tb-btn wtb-close" onclick="closeWin('${app.id}')">✕</button><button class="win-tb-btn wtb-min" onclick="minWin('${app.id}')">−</button><button class="win-tb-btn wtb-max" onclick="maxWin('${app.id}')">+</button><div class="win-title">${app.ico} ${app.lbl}</div></div><div class="win-body" id="wb-${app.id}"></div>`;
+  ws.parentElement.appendChild(w);
+  wins[app.id]={el:w,min:false,maxed:false,sv:null};
+  addTb(app);
+  w.addEventListener('mousedown',()=>focusWin(app.id));
+  dragWin(app.id);
+  resizeWin(app.id);
+  fillWindow(app);
+}
+function fillWindow(app){
+  const body=document.getElementById('wb-'+app.id);
+  if(!body)return;
+  if(app.inline){
+    body.innerHTML=getInlineContent(app.id);
+  }
+}
+function focusWin(id){
+  if(!wins[id])return;
+  wins[id].el.style.zIndex=++winZ;
+  wins[id].el.classList.add('focus');
+  Object.values(wins).forEach(w=>{if(w.el.id!=='w-'+id)w.el.classList.remove('focus')});
+}
+function closeWin(id){
+  if(!wins[id])return;
+  wins[id].el.remove();delete wins[id];
+  const tb=document.getElementById('tb-'+id);if(tb)tb.remove();
+}
+function minWin(id){
+  if(!wins[id])return;
+  wins[id].el.style.display=wins[id].el.style.display==='none'?'flex':'none';
+}
+function maxWin(id){
+  if(!wins[id])return;
+  const w=wins[id].el,ws=w.parentElement;
+  if(wins[id].maxed){
+    const s=wins[id].sv;
+    w.style.left=s.l;w.style.top=s.t;w.style.width=s.w;w.style.height=s.h;
+    wins[id].maxed=false;
+  }else{
+    wins[id].sv={l:w.style.left,t:w.style.top,w:w.style.width,h:w.style.height};
+    w.style.left='0';w.style.top='0';w.style.width=ws.clientWidth+'px';w.style.height=ws.clientHeight+'px';
+    wins[id].maxed=true;
+  }
+}
+function addTb(app){
+  if(document.getElementById('tb-'+app.id))return;
+  const tb=document.getElementById('tb-apps');
+  const b=document.createElement('button');b.className='tb-btn on';b.id='tb-'+app.id;
+  b.innerHTML=`<span class="dot"></span>${app.ico} ${app.lbl}`;
+  b.onclick=()=>{if(wins[app.id]){if(wins[app.id].min){wins[app.id].el.style.display='flex';wins[app.id].min=false}focusWin(app.id)}};
+  tb.appendChild(b);
+}
+function dragWin(id){
+  const tb=wins[id].el.querySelector('.win-titlebar');
+  let ox=0,oy=0,drag=false;
+  tb.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('win-tb-btn'))return;
+    drag=true;const r=wins[id].el.getBoundingClientRect(),pr=wins[id].el.parentElement.getBoundingClientRect();
+    ox=e.clientX-(r.left-pr.left);oy=e.clientY-(r.top-pr.top);
+    const mm=e2=>{if(!drag)return;const nx=e2.clientX-pr.left-ox,ny=e2.clientY-pr.top-oy;wins[id].el.style.left=Math.max(0,Math.min(nx,pr.width-wins[id].el.offsetWidth))+'px';wins[id].el.style.top=Math.max(0,Math.min(ny,pr.height-wins[id].el.offsetHeight))+'px'};
+    const mu=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);drag=false};
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+  });
+}
+function resizeWin(id){
+  const h=document.createElement('div');
+  h.style.cssText='position:absolute;right:0;bottom:0;width:10px;height:10px;cursor:se-resize;z-index:1;';
+  wins[id].el.appendChild(h);
+  let drag=false,ox,oy,ow,oh;
+  h.addEventListener('mousedown',e=>{drag=true;ox=e.clientX;oy=e.clientY;ow=wins[id].el.offsetWidth;oh=wins[id].el.offsetHeight;e.stopPropagation()});
+  document.addEventListener('mousemove',e=>{if(!drag)return;wins[id].el.style.width=Math.max(260,ow+e.clientX-ox)+'px';wins[id].el.style.height=Math.max(160,oh+e.clientY-oy)+'px'});
+  document.addEventListener('mouseup',()=>drag=false);
+}
+
+// ── INLINE MODULES ──
+function iframeContent(src){
+  const id='ifr-'+Date.now()+Math.random().toString(36).slice(2,6);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <iframe id="${id}" src="${src}" style="flex:1;width:100%;border:none;background:#080c10" onload="try{this.contentDocument.body.style.background='#080c10';this.contentDocument.body.style.overflow='auto'}catch(e){}"></iframe>
+  </div>`;
+}
+function getInlineContent(id){
+  switch(id){
+    case 'phantom': return iframeContent('PHANTOM_OS.html');
+    case 'win4':    return iframeContent('windows4_retro_fixed.html');
+    case 'hacker':  return iframeContent('corn.html');
+    case 'bsod':    return iframeContent('bsod.html');
+    case 'defender':return iframeContent('virus_scanner.html');
+    case 'update': return updateContent();
+    case 'webcam': return webcamContent();
+    case 'format': return formatContent();
+    case 'login':  return loginContent();
+    case 'spam':   return spamContent();
+    case 'notepad': return notepadContent();
+    case 'taskmgr': return taskmgrContent();
+    case 'settings': return settingsContent();
+    case 'about': return aboutContent();
+    case 'browser': return browserHijackContent();
+    case 'ransom': return ransomwareContent();
+    case 'printer': return printerSpamContent();
+    case 'explorer': return explorerContent();
+    case 'terminal': return terminalContent();
+    case 'calc':     return calcContent();
+    case 'registry': return registryContent();
+    case 'startup':  return startupContent();
+    case 'network':  return networkContent();
+    default: return '<div style="padding:20px;color:var(--muted)">Module not available.</div>';
+  }
+}
+
+function updateContent(){
+  const steps=['Checking for updates...','Downloading update 1 of 47...','Installing update 12%...','Applying system modifications...','Updating registry entries...','Configuring Windows features...','Almost there. Don\'t turn off your PC.'];
+  let pct=0,i=0;
+  setTimeout(()=>{
+    const iv=setInterval(()=>{
+      pct+=Math.random()*.5+.1;if(pct>100)pct=100;
+      const bar=document.getElementById('up-bar'),tx=document.getElementById('up-tx'),st=document.getElementById('up-st');
+      if(bar)bar.style.width=pct+'%';if(tx)tx.textContent=pct.toFixed(1)+'%';
+      if(i<steps.length-1&&pct>i*(100/steps.length)){i++;if(st)st.textContent=steps[i];if(i===steps.length-1)beep(1100,120)}
+      if(pct>=100&&st)st.textContent='✓ Update complete. Just kidding. This does nothing.';
+    },80);
+  },200);
+  return `<div style="padding:16px;display:flex;flex-direction:column;gap:14px;height:100%">
+    <div style="font-size:.8rem;color:var(--green);font-family:'Orbitron',monospace;letter-spacing:2px">🔄 WINDOWS UPDATE</div>
+    <div style="font-size:.6rem;color:var(--muted)" id="up-st">Checking for updates...</div>
+    <div style="height:6px;background:#001a05;border:1px solid rgba(0,255,65,.2);overflow:hidden"><div id="up-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00cc33,#00ff41);box-shadow:0 0 6px #00ff41;transition:width .05s"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.55rem;color:var(--muted)"><span id="up-st2">Installing updates...</span><span id="up-tx">0%</span></div>
+    <div style="font-size:.55rem;color:#1a4020;line-height:1.8;flex:1">
+      <div>⚠ Don't turn off your computer</div>
+      <div>⚠ This may take a while</div>
+      <div style="margin-top:8px;animation:blink 1.6s infinite">● Working on updates 47% complete</div>
+    </div>
+  </div>`;
+}
+
+function webcamContent(){
+  let tick=0;
+  setTimeout(()=>{
+    const cv=document.getElementById('wc-cv');
+    if(!cv)return;
+    const ctx=cv.getContext('2d');cv.width=cv.clientWidth;cv.height=cv.clientHeight;
+    setInterval(()=>{
+      ctx.fillStyle='rgba(0,5,0,.3)';ctx.fillRect(0,0,cv.width,cv.height);
+      for(let i=0;i<40;i++){ctx.fillStyle='rgba(0,180,0,'+(.02+Math.random()*.06)+')';ctx.fillRect(Math.random()*cv.width,Math.random()*cv.height,Math.random()*3,1)}
+      const gx=cv.width/2,gy=cv.height/2;
+      ctx.strokeStyle='rgba(0,255,65,.3)';ctx.lineWidth=.5;
+      ctx.strokeRect(gx-30,gy-40,60,80);
+      const sy=tick%cv.height;ctx.fillStyle='rgba(0,255,65,.04)';ctx.fillRect(0,sy,cv.width,2);
+      ctx.fillStyle='rgba(0,200,65,.6)';ctx.font='7px Share Tech Mono';ctx.fillText('● REC '+new Date().toTimeString().slice(0,8),4,cv.height-4);
+      tick++;
+    },80);
+  },100);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 12px;background:rgba(20,0,0,.4);border-bottom:1px solid rgba(255,34,34,.2);font-size:.55rem;color:var(--red);letter-spacing:2px;display:flex;justify-content:space-between"><span>⚠ CAMERA ACCESSED BY: unknown_app.exe</span><span style="animation:blink 1s infinite">● REC</span></div>
+    <canvas id="wc-cv" style="flex:1;width:100%"></canvas>
+    <div style="padding:6px 12px;background:rgba(0,5,0,.5);font-size:.5rem;color:var(--muted);display:flex;justify-content:space-between"><span>⚠ 3 applications accessing camera</span><span>FPS: 24</span></div>
+  </div>`;
+}
+
+function formatContent(){
+  let pct=0;
+  setTimeout(()=>{
+    const iv=setInterval(()=>{
+      pct+=Math.random()*1.2+.3;if(pct>100)pct=100;
+      const bar=document.getElementById('fm-bar'),tx=document.getElementById('fm-tx'),fl=document.getElementById('fm-fl');
+      if(bar)bar.style.width=pct+'%';if(tx)tx.textContent=pct.toFixed(1)+'%';
+      if(fl&&Math.random()>.7){
+        const files=['system32.dll','boot.ini','config.sys','user.dat','ntoskrnl.exe','winlogon.exe','hal.dll','registry.hiv','pagefile.sys','drivers.sys'];
+        fl.textContent='Wiping: '+(files[Math.floor(Math.random()*files.length)]);
+      }
+      if(pct>=100){clearInterval(iv);if(document.getElementById('fm-st'))document.getElementById('fm-st').textContent='⚠ FORMAT COMPLETE';beep(200,500)}
+    },60);
+  },200);
+  return `<div style="padding:16px;display:flex;flex-direction:column;gap:12px;height:100%">
+    <div style="font-size:.8rem;color:var(--red);font-family:'Orbitron',monospace;letter-spacing:2px">⚠ DISK FORMATTER v4.2</div>
+    <div style="font-size:.6rem;color:var(--muted)" id="fm-st">Formatting C: drive (NTFS)...</div>
+    <div style="height:8px;background:#1a0000;border:1px solid rgba(255,34,34,.3);overflow:hidden"><div id="fm-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#cc2222,#ff4444);box-shadow:0 0 6px #ff4444;transition:width .05s"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.55rem;color:var(--muted)"><span id="fm-fl">Preparing disk...</span><span id="fm-tx">0%</span></div>
+    <div style="font-size:.5rem;color:#330000;line-height:1.8;margin-top:8px">
+      <div>⚠ Formatting will erase ALL data on C:</div>
+      <div>⚠ This cannot be undone</div>
+      <div style="color:var(--red);animation:blink 1.6s infinite;margin-top:4px">● WARNING: System files being overwritten</div>
+    </div>
+  </div>`;
+}
+
+function loginContent(){
+  let attempts=0;
+  return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:20px">
+    <div style="font-size:3rem">👤</div>
+    <div style="font-family:'Orbitron',monospace;font-size:.7rem;color:var(--muted);letter-spacing:3px">SECURE LOGIN REQUIRED</div>
+    <div style="font-size:.5rem;color:#1a4020">Enter your 6-digit PIN to continue</div>
+    <input id="fl-input" type="password" maxlength="6" style="width:120px;background:rgba(0,10,0,.6);border:1px solid var(--border);color:var(--green);font-family:'Share Tech Mono',monospace;font-size:1.2rem;padding:6px;text-align:center;outline:none;letter-spacing:4px" onkeydown="loginTry(event)">
+    <div id="fl-err" style="font-size:.5rem;color:var(--red);height:16px"></div>
+    <div style="font-size:.45rem;color:var(--muted)">Attempts: <span id="fl-att">0</span>/5</div>
+  </div>`;
+}
+function loginTry(e){
+  if(e.key!=='Enter')return;
+  const inp=document.getElementById('fl-input');
+  if(!inp)return;
+  const el=document.getElementById('fl-err'),at=document.getElementById('fl-att');
+  const a=parseInt(at.textContent)+1;
+  at.textContent=a;
+  el.textContent='❌ Incorrect PIN. Access denied.';
+  inp.value='';beep(300,200);
+  if(a>=5){
+    el.textContent='🔒 ACCOUNT LOCKED. Contact your system administrator.';
+    inp.disabled=true;
+    setTimeout(()=>{el.textContent='Just kidding. This is a prank. ☠️';inp.disabled=false;at.textContent='0'},3000);
+  }
+}
+
+function spamContent(){
+  let count=0,iv;
+  setTimeout(()=>{
+    iv=setInterval(()=>{
+      count++;
+      const c=document.getElementById('spam-ct');
+      if(c)c.textContent=count;
+      beep(500+Math.random()*600,40);
+      if(count%5===0){
+        const types=['Runtime Error!','Access Violation!','Fatal Error!','Exception!','Stack Overflow!'];
+        const l=document.createElement('div');l.style.cssText='font-size:.5rem;color:var(--red);padding:1px 0;animation:fadein .1s';
+        l.textContent='⚠ '+types[Math.floor(Math.random()*types.length)]+' at 0x'+(0x100000+Math.floor(Math.random()*0xFFFFF)).toString(16).toUpperCase();
+        document.getElementById('spam-log')?.appendChild(l);
+      }
+    },200);
+  },300);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 12px;background:rgba(20,0,0,.4);border-bottom:1px solid rgba(255,34,34,.2);font-size:.55rem;color:var(--red);display:flex;justify-content:space-between"><span>💥 CRITICAL ERROR CASCADE</span><span>Errors: <span id="spam-ct">0</span></span></div>
+    <div style="flex:1;overflow-y:auto;padding:6px 10px;font-size:.55rem;color:#330000;line-height:1.6" id="spam-log"></div>
+    <div style="padding:6px 12px;background:rgba(0,5,0,.5);font-size:.5rem;color:var(--muted);text-align:center">Close this window to stop the spam</div>
+  </div>`;
+}
+
+// ── NEW INLINE MODULES ──
+
+function notepadContent(){
+  const id='np-'+Date.now();
+  setTimeout(()=>{
+    const ta=document.getElementById(id);
+    if(ta)ta.focus();
+  },100);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;display:flex;gap:8px;color:var(--muted)">
+      <span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span>
+    </div>
+    <textarea id="${id}" style="flex:1;background:#0a0a0a;color:var(--green);border:none;outline:none;resize:none;padding:10px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.65rem;line-height:1.5;tab-size:4" spellcheck="false" placeholder="Type something..."></textarea>
+    <div style="padding:3px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.45rem;color:var(--muted);display:flex;justify-content:space-between">
+      <span>Ln 1, Col 1</span><span>UTF-8 | Windows (CRLF)</span>
+    </div>
+  </div>`;
+}
+
+function taskmgrContent(){
+  const procs=[
+    {n:'System Idle Process',cpu:'98%',mem:'24 KB'},
+    {n:'explorer.exe',cpu:'2%',mem:'12.4 MB'},
+    {n:'svchost.exe',cpu:'1%',mem:'8.2 MB'},
+    {n:'csrss.exe',cpu:'0%',mem:'3.1 MB'},
+    {n:'winlogon.exe',cpu:'0%',mem:'2.8 MB'},
+    {n:'phantom_os.exe',cpu:'47%',mem:'1.2 GB'},
+    {n:'spyware_agent.exe',cpu:'33%',mem:'890 MB'},
+    {n:'crypto_miner.exe',cpu:'99%',mem:'2.1 GB'},
+    {n:'keylogger.sys',cpu:'12%',mem:'156 MB'},
+    {n:'ransomware_prep.exe',cpu:'88%',mem:'512 MB'},
+    {n:'unknown_process.exe',cpu:'76%',mem:'∞'},
+  ];
+  const rows=procs.map((p,i)=>`<tr style="cursor:pointer" onclick="beep(600,30);this.style.background='rgba(0,255,0,.1)'">
+    <td style="padding:2px 8px">${p.n}</td>
+    <td style="padding:2px 8px;text-align:right">${p.cpu}</td>
+    <td style="padding:2px 8px;text-align:right">${p.mem}</td>
+  </tr>`).join('');
+  let chartBars='';
+  for(let i=0;i<30;i++){
+    const h=20+Math.floor(Math.random()*80);
+    chartBars+=`<div style="width:6px;height:${h}px;background:${h>60?'var(--red)':h>40?'var(--orange)':'var(--green)'};border-radius:1px 1px 0 0;flex-shrink:0"></div>`;
+  }
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;display:flex;gap:8px;color:var(--muted)">
+      <span>File</span><span>Options</span><span>View</span><span style="margin-left:auto">PID: 1337</span>
+    </div>
+    <div style="padding:6px 10px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;gap:2px;height:30px">${chartBars}</div>
+    <div style="padding:4px 10px;font-size:.5rem;color:var(--orange);border-bottom:1px solid var(--border);display:flex;gap:12px">
+      <span>⚡ CPU: 99%</span><span>💾 RAM: 4.8 GB</span><span>📡 Processes: ${procs.length}</span>
+    </div>
+    <div style="flex:1;overflow-y:auto;font-size:.55rem">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:var(--darker);position:sticky;top:0"><th style="padding:3px 8px;text-align:left">Process Name</th><th style="padding:3px 8px;text-align:right">CPU</th><th style="padding:3px 8px;text-align:right">Memory</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="padding:4px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.45rem;color:var(--muted);display:flex;gap:8px">
+      <span>🔴 End Task</span><span>🔄 Restart</span><span>🔍 Properties</span>
+    </div>
+  </div>`;
+}
+
+function settingsContent(){
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:8px 12px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.6rem;font-weight:bold;color:var(--green)">⚙️ System Settings</div>
+    <div style="flex:1;overflow-y:auto;padding:10px;font-size:.55rem;display:flex;flex-direction:column;gap:10px">
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px">
+        <div style="font-size:.5rem;color:var(--muted);margin-bottom:4px">💡 Display Brightness</div>
+        <input type="range" min="0" max="100" value="80" style="width:100%;accent-color:var(--green)" oninput="showToast('SETTINGS','Brightness: '+this.value+'%')">
+      </div>
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px">
+        <div style="font-size:.5rem;color:var(--muted);margin-bottom:4px">🔊 Volume</div>
+        <input type="range" min="0" max="100" value="50" style="width:100%;accent-color:var(--green)" oninput="showToast('SETTINGS','Volume: '+this.value+'%')">
+      </div>
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px;display:flex;justify-content:space-between;align-items:center">
+        <span>🌙 Dark Mode</span>
+        <span style="color:var(--green)">✅ Enabled (permanent)</span>
+      </div>
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px;display:flex;justify-content:space-between;align-items:center">
+        <span>📡 Telemetry</span>
+        <span style="color:var(--orange)">🔴 Uploading to 127.0.0.1</span>
+      </div>
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px;display:flex;justify-content:space-between;align-items:center">
+        <span>🔄 Auto-update</span>
+        <span style="color:var(--green)">Always (no controls)</span>
+      </div>
+      <div style="background:rgba(0,255,0,.03);border:1px solid var(--border);border-radius:4px;padding:8px;display:flex;justify-content:space-between;align-items:center">
+        <span>👁️ Privacy Mode</span>
+        <span style="color:var(--red)">🔴 NOT ACTIVE</span>
+      </div>
+      <div style="background:rgba(255,200,0,.05);border:1px solid orange;border-radius:4px;padding:8px;text-align:center;color:orange;font-size:.5rem">
+        ⚠️ All settings are cosmetic. Nothing changes. Ever.
+      </div>
+    </div>
+  </div>`;
+}
+
+function aboutContent(){
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:8px 12px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.6rem;font-weight:bold;color:var(--green)">ℹ️ About This Prank</div>
+    <div style="flex:1;overflow-y:auto;padding:16px;font-size:.55rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:center">
+      <div style="font-size:2rem">💀</div>
+      <div style="font-size:.7rem;font-weight:bold;color:var(--green)">PROJECT PRANK OS v2.0</div>
+      <div style="color:var(--muted)">A totally legitimate operating system</div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;width:100%;color:var(--muted);font-size:.5rem;line-height:1.8">
+        <div>📅 Built: ${new Date().getFullYear()}</div>
+        <div>👨‍💻 "Developer": Anonymous</div>
+        <div>🔒 Security Level: Imaginary</div>
+        <div>💾 RAM Used: All of it</div>
+        <div>☕ Powered by: Caffeine &amp; Chaos</div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;width:100%;color:#444;font-size:.45rem">
+        This is a prank project. No actual malware is included.<br>
+        All system functions are simulated for entertainment purposes.
+      </div>
+    </div>
+  </div>`;
+}
+
+function browserHijackContent(){
+  setTimeout(()=>{
+    const el=document.getElementById('bh-overlay');
+    if(!el)return;
+    el.style.opacity='1';
+    let msgs=[
+      '⚠️ YOUR BROWSER HAS BEEN HIJACKED',
+      '⚠️ YOUR SEARCH ENGINE HAS BEEN CHANGED',
+      '⚠️ YOUR HOME PAGE HAS BEEN MODIFIED',
+      '⚠️ YOUR BOOKMARKS HAVE BEEN EXPORTED',
+      '⚠️ YOUR HISTORY HAS BEEN UPLOADED',
+      '⚠️ YOUR PASSWORDS MAY BE COMPROMISED',
+      '⚠️ redirecting to: http://pranked.local/',
+      '⚠️ installing browser helper object...',
+      '⚠️ injecting search toolbar...',
+      '⚠️ replacing default search provider...',
+    ];
+    let i=0;
+    const iv2=setInterval(()=>{
+      if(i>=msgs.length||!el){clearInterval(iv2);return}
+      const l=document.createElement('div');
+      l.style.cssText='font-size:.5rem;color:var(--red);padding:2px 0;animation:fadein .3s';
+      l.textContent=msgs[i++];
+      el.appendChild(l);
+      if(i>=msgs.length){
+        setTimeout(()=>{
+          if(el)el.innerHTML+=`<div style="font-size:.6rem;color:orange;margin-top:10px;animation:fadein .5s">✅ HIJACK COMPLETE — Your browser now belongs to us.</div>`;
+        },500);
+      }
+    },600);
+  },200);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 12px;background:rgba(20,0,0,.6);border-bottom:1px solid orange;font-size:.55rem;color:orange;display:flex;align-items:center;gap:6px"><span>🌐</span><span>BROWSER HIJACK DETECTED</span></div>
+    <div style="flex:1;overflow-y:auto;padding:10px;background:rgba(20,0,0,.3)" id="bh-overlay">
+      <div style="font-size:.5rem;color:#440000">Initializing hijack sequence...</div>
+    </div>
+    <div style="padding:6px 12px;background:rgba(0,5,0,.5);font-size:.45rem;color:var(--muted);text-align:center">⚠️ Do not close this window or your computer will explode</div>
+  </div>`;
+}
+
+function ransomwareContent(){
+  let ct=0;
+  setTimeout(()=>{
+    const bar=document.getElementById('ransom-bar');
+    const log=document.getElementById('ransom-log');
+    const files=['Documents','Photos','Videos','Music','Projects','Database','Backup','Config','Keys','Wallet.dat'];
+    const iv2=setInterval(()=>{
+      if(ct>=100||!bar||!log){clearInterval(iv2);return}
+      ct+=Math.floor(Math.random()*5)+1;
+      if(ct>100)ct=100;
+      bar.style.width=ct+'%';
+      if(ct%10===0&&log){
+        const l=document.createElement('div');
+        l.style.cssText='font-size:.45rem;color:var(--red);padding:1px 0';
+        l.textContent='🔒 ENCRYPTING: '+files[Math.floor(Math.random()*files.length)]+'.'+['docx','jpg','mp4','zip','sql','json'][Math.floor(Math.random()*6)]+' ('+ct+'%)';
+        log.appendChild(l);
+        log.scrollTop=log.scrollHeight;
+      }
+      if(ct>=100){
+        setTimeout(()=>{
+          document.getElementById('ransom-note')?.classList.add('show');
+        },400);
+      }
+    },500);
+  },300);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:8px 12px;background:rgba(20,0,0,.7);border-bottom:1px solid var(--red);font-size:.6rem;color:var(--red);display:flex;align-items:center;gap:6px"><span>💰</span><span>RANSOMWARE ACTIVATED</span></div>
+    <div style="flex:1;overflow-y:auto;padding:10px;background:rgba(20,0,0,.2)">
+      <div style="text-align:center;font-size:.5rem;color:var(--muted);margin-bottom:8px">Encrypting files... (just kidding, all fake)</div>
+      <div style="background:#1a0000;border:1px solid #330000;border-radius:3px;height:12px;overflow:hidden;margin-bottom:8px">
+        <div id="ransom-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#ff0000,#cc0000);transition:width .3s"></div>
+      </div>
+      <div id="ransom-log" style="height:80px;overflow-y:auto;font-size:.45rem;color:#440000;font-family:monospace;line-height:1.4"></div>
+      <div id="ransom-note" style="display:none;margin-top:10px;background:rgba(255,0,0,.05);border:1px solid var(--red);border-radius:4px;padding:10px;text-align:center">
+        <div style="font-size:.7rem;font-weight:bold;color:var(--red);margin-bottom:6px">🔐 YOUR FILES ARE ENCRYPTED</div>
+        <div style="font-size:.5rem;color:orange;margin-bottom:6px">Send 0.042 Bitcoin to wallet: bc1qpr4nk... to restore your data.</div>
+        <div style="font-size:.45rem;color:var(--muted)">(Just kidding. This is a harmless prank. Close the window.)</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function printerSpamContent(){
+  const jobs=['report_q4.pdf','invoice_2025.doc','confidential_memo.txt','tax_return_2024.pdf','passport_scan.png','bank_statement.pdf','nude_selfie.jpg','top_secret.docx','password_list.txt','browser_history.html','private_key.pem','bitcoin_wallet.dat','chat_logs.txt','medical_records.pdf','embarrassing_photo.jpg'];
+  let jIdx=0;
+  setTimeout(()=>{
+    const log=document.getElementById('printer-log');
+    if(!log)return;
+    const iv2=setInterval(()=>{
+      const l=document.createElement('div');
+      l.style.cssText='font-size:.45rem;color:var(--muted);padding:1px 0;animation:fadein .2s';
+      const job=jobs[jIdx%jobs.length];
+      jIdx++;
+      const pages=Math.floor(Math.random()*50)+1;
+      l.textContent='🖨️ Printing "'+job+'" — '+pages+' page'+(pages>1?'s':'')+' — Queue position: '+jIdx;
+      log.appendChild(l);
+      log.scrollTop=log.scrollHeight;
+      beep(700,20);
+      if(jIdx>30){
+        // auto-remove old entries
+        while(log.children.length>20)log.removeChild(log.firstChild);
+      }
+    },800);
+    // make sure interval stops when window closes
+    window._printerIv=iv2;
+  },200);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 12px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.55rem;color:var(--orange);display:flex;align-items:center;gap:6px"><span>🖨️</span><span>PRINTER QUEUE (Canon iR-ADV C5535)</span><span style="margin-left:auto;font-size:.45rem;color:var(--muted)">Status: 🟢 Online — 5 jobs spooling</span></div>
+    <div style="flex:1;overflow-y:auto;padding:8px 10px;font-family:monospace;font-size:.5rem" id="printer-log">
+      <div style="color:var(--muted);font-size:.45rem">Spooler service started...</div>
+    </div>
+    <div style="padding:4px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.45rem;color:var(--muted);display:flex;gap:12px;justify-content:center">
+      <span>⏸️ Pause</span><span>❌ Cancel All</span><span>🔄 Refresh</span>
+    </div>
+  </div>`;
+}
+
+function explorerContent(){
+  const folders=[
+    {n:'📁 This PC','children':[
+      {n:'💾 Local Disk (C:)','children':[
+        {n:'📁 Users'},
+        {n:'📁 Windows'},
+        {n:'📁 Program Files'},
+        {n:'📁 ProgramData'},
+        {n:'📁 System32 (do not open)'},
+        {n:'📄 pagefile.sys','size':'2.4 GB'},
+        {n:'📄 super_secret.exe','size':'∞'},
+      ]},
+      {n:'💿 Local Disk (D:)','children':[
+        {n:'📁 Movies'},
+        {n:'📁 Music'},
+        {n:'📁 DefinitelyNotPirated'},
+      ]},
+    ]},
+  ];
+  function renderTree(items,depth=0){
+    return items.map(item=>{
+      const pad='padding-left:'+(12+depth*12)+'px';
+      const hasC=item.children&&item.children.length;
+      return `<div style="${pad};padding-top:2px;padding-bottom:2px;cursor:pointer;font-size:.5rem;white-space:nowrap" onclick="beep(500,20);showToast('EXPLORER','Opening ${item.n}...')">${item.n}${item.size?' <span style="color:var(--muted)">('+item.size+')</span>':''}</div>${hasC?renderTree(item.children,depth+1):''}`;
+    }).join('');
+  }
+  setTimeout(()=>{
+    const tree=document.getElementById('explorer-tree');
+    if(tree)tree.innerHTML=renderTree(folders);
+  },100);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;display:flex;gap:8px;color:var(--muted)">
+      <span>📍</span><span style="color:var(--green)">This PC &gt; Local Disk (C:) &gt;</span>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden">
+      <div style="width:160px;background:rgba(0,10,0,.3);border-right:1px solid var(--border);overflow-y:auto;padding:4px 0" id="explorer-tree">
+        <div style="font-size:.5rem;color:var(--muted);padding:8px">Loading...</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:8px;font-size:.5rem">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px">
+          ${['📄','📁','📁','📄','📁','📄','📄','📁','📁','📄','📄','📄'].map(ico=>`<div style="display:flex;flex-direction:column;align-items:center;padding:6px;cursor:pointer;border-radius:3px" onmouseover="this.style.background='rgba(0,255,0,.05)'" onmouseout="this.style.background=''" onclick="beep(600,20);showToast('EXPLORER','Opening...')"><span style="font-size:1.2rem">${ico}</span><span style="font-size:.4rem;color:var(--muted);text-align:center;word-break:break-all">file_${Math.random().toString(36).slice(2,6)}.${['exe','dll','sys','docx','jpg','txt','zip','pdf'][Math.floor(Math.random()*8)]}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="padding:3px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.4rem;color:var(--muted);display:flex;gap:12px">
+      <span>📦 1337 items</span><span>💾 Free space: 0 bytes</span>
+    </div>
+  </div>`;
+}
+
+// ── NEW INLINE MODULES (Wave 3) ──
+
+function terminalContent(){
+  const id='term-'+Date.now();
+  const cmds=['help','dir','ipconfig','ping google.com','netstat -an','tasklist','systeminfo','tracert 8.8.8.8','nslookup prank.local','whoami','echo You\'ve been pranked!','color a','cls','date /t','time /t','shutdown /s /t 60'];
+  const resp={
+    'help':'Available commands: help, dir, ipconfig, ping, netstat, tasklist, systeminfo, tracert, nslookup, whoami, echo, color, cls, date, time, shutdown, prank',
+    'dir':' Volume in drive C has no label\n Volume Serial Number is 1337-CODE\n\n Directory of C:\\Users\\Prankster\n\n06/24/2026  04:20 PM    <DIR>          .\n06/24/2026  04:20 PM    <DIR>          ..\n06/24/2026  04:20 PM    <DIR>          Documents\n06/24/2026  04:20 PM    <DIR>          Downloads\n06/24/2026  04:20 PM    <DIR>          Cookies\n06/24/2026  04:20 PM    <DIR>          Bank Passwords\n06/24/2026  04:20 PM         1,337    secret_plan.txt\n06/24/2026  04:20 PM            42    not_malware.exe\n               2 File(s)      1,379 bytes\n              15 Dir(s)   -4,294,967,296 bytes free',
+    'ipconfig':'Windows IP Configuration\n\nEthernet adapter Local Area Connection:\n   Connection-specific DNS Suffix  . : prank.local\n   IPv4 Address. . . . . . . . . . . : 192.168.1.666\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1\n   DNS Server . . . . . . . . . . . . : 1.1.1.1 (hacked)',
+    'ping google.com':'Pinging google.com [142.250.80.46] with 32 bytes of data:\nReply from 142.250.80.46: bytes=32 time=999ms TTL=117\nReply from 142.250.80.46: bytes=32 time=∞ms TTL=117\nReply from 127.0.0.1: Destination host unreachable (pranked)\nReply from 192.168.1.666: bytes=32 time=0ms TTL=64 (wait that\'s us)',
+    'netstat -an':'Active Connections\n\n  Proto  Local Address          Foreign Address        State\n  TCP    0.0.0.0:1337            0.0.0.0:0              LISTENING\n  TCP    127.0.0.1:4444          127.0.0.1:5555         ESTABLISHED\n  TCP    192.168.1.666:22        10.0.0.666:31337       ESTABLISHED\n  UDP    0.0.0.0:69              *:*                                   🏴‍☠️',
+    'tasklist':'Image Name                     PID Session Name        Mem Usage\n========================= ======== ================ ============\nsystem.exe                      4 Services                 0 KB\nphantom_os.exe               1337 Console            999,999 KB\nspyware_agent.exe             666 Console            500,000 KB\nnot_malware.exe                42 Console             ∞ KB\nkeylogger.sys                  69 Services            88,888 KB',
+    'systeminfo':'Host Name:                 PRANK-PC\nOS Name:                   Microsoft Windows Prank Edition\nOS Version:                10.0.1337.420\nSystem Manufacturer:       PrankCorp\nSystem Model:              JokeBook Pro\nBIOS Version:              AMI PrankBIOS 1.0\nTotal Physical Memory:     4,294,967,295 GB\nAvailable Physical Memory: -4,294,967,295 GB (you broke it)',
+    'tracert 8.8.8.8':'Tracing route to google.com over 30 hops:\n  1    <1 ms    <1 ms    <1 ms  192.168.1.1\n  2   999 ms   999 ms   999 ms  10.0.0.1\n  3    *         *         *     Request timed out.\n  4    ∞         ∞         ∞     Destination unreachable (skill issue)',
+    'nslookup prank.local':'Server:  Unbound\nAddress:  127.0.0.1\n\nName:    prank.local\nAddress:  127.0.0.666\nAliases:  totally-legit.com, definitely-not-malware.ru',
+    'whoami':'prank-pc\\not_admin (elevated to GOD)',
+    'date /t':'06/24/2026 (also wrong)',
+    'time /t':'04:20 PM (blaze it)',
+    'shutdown /s /t 60':'Shutdown initiated. Type "shutdown /a" to abort. (Just kidding, nothing happens.)',
+    'prank':'You\'ve been pranked! 🎉 This entire OS is a simulation. Close the window.',
+    'color a':'Colors have been set to maximum green.',
+    'cls':'',
+    'echo':'ECHO is on. (off. on? who cares.)',
+  };
+  resp['echo You\'ve been pranked!']='You\'ve been pranked!';
+  setTimeout(()=>{
+    const inp=document.getElementById('term-inp-'+id);
+    const out=document.getElementById('term-out-'+id);
+    if(!inp||!out)return;
+    inp.addEventListener('keydown',function(e){
+      if(e.key!=='Enter')return;
+      const cmd=this.value.trim().toLowerCase();
+      out.innerHTML+='<div style="color:var(--green)">C:\\Users\\Prankster&gt; <span style="color:#fff">'+this.value+'</span></div>';
+      if(cmd==='cls'){out.innerHTML='';this.value='';return}
+      if(cmd==='clear'){out.innerHTML='';this.value='';return}
+      const r=resp[cmd]||resp[cmd.split(' ')[0]]||'\'"'+cmd+'"\' is not recognized as an internal or external command,\noperable program or batch file.\n\nJust kidding, it does nothing. Like everything else here.';
+      out.innerHTML+='<div style="color:var(--muted);white-space:pre-wrap">'+r+'</div>';
+      out.scrollTop=out.scrollHeight;
+      this.value='';
+      beep(600,30);
+    });
+    // type a welcome message
+    out.innerHTML+='<div style="color:var(--muted)">Microsoft Windows [Version 13.37.42.0]</div><div style="color:var(--muted)">(c) Prank Corporation. All rights reserved. (Not really.)</div><div style="color:var(--muted)">Type "help" for available commands.</div>';
+  },200);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;color:var(--muted);display:flex;gap:8px"><span>📟 Command Prompt</span><span style="margin-left:auto">prank-pc</span></div>
+    <div id="term-out-${id}" style="flex:1;overflow-y:auto;padding:8px;font-size:.55rem;font-family:monospace;line-height:1.5;"></div>
+    <div style="padding:4px 8px;background:rgba(0,5,0,.3);border-top:1px solid var(--border);display:flex;align-items:center;gap:4px">
+      <span style="font-size:.5rem;color:var(--green)">C:\\Users\\Prankster&gt;</span>
+      <input id="term-inp-${id}" style="flex:1;background:none;border:none;outline:none;color:#fff;font-family:monospace;font-size:.55rem" spellcheck="false" autofocus placeholder="Type a command...">
+    </div>
+  </div>`;
+}
+
+function calcContent(){
+  const wrap=(id)=>` style="cursor:pointer;background:#0a120a;border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--text);transition:all .1s" onmousedown="this.style.background='rgba(0,255,136,.2)'" onmouseup="this.style.background='#0a120a'" onclick="calcPress('${id}')"`;
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;display:flex;gap:8px;color:var(--muted)"><span>🔢 Calculator</span><span style="margin-left:auto">Standard</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;padding:10px;gap:4px">
+      <div id="calc-display" style="background:#000;border:1px solid var(--border);border-radius:3px;padding:8px 12px;font-size:.85rem;font-family:'Orbitron',monospace;color:var(--green);text-align:right;min-height:32px;letter-spacing:2px;overflow:hidden">0</div>
+      <div style="font-size:.4rem;color:var(--muted);text-align:right;margin-bottom:4px">Deliberately inaccurate</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;flex:1">
+        <div${wrap('7')}>7</div><div${wrap('8')}>8</div><div${wrap('9')}>9</div><div${wrap('/')} style="color:var(--orange)">÷</div>
+        <div${wrap('4')}>4</div><div${wrap('5')}>5</div><div${wrap('6')}>6</div><div${wrap('*')} style="color:var(--orange)">×</div>
+        <div${wrap('1')}>1</div><div${wrap('2')}>2</div><div${wrap('3')}>3</div><div${wrap('-')} style="color:var(--orange)">−</div>
+        <div${wrap('0')}>0</div><div${wrap('.')}>.</div><div${wrap('=')} style="color:var(--green);background:rgba(0,255,136,.08)">=</div><div${wrap('+')} style="color:var(--orange)">+</div>
+        <div${wrap('c')} style="grid-column:span 4;color:var(--red);background:rgba(255,0,0,.05);font-size:.6rem">CLEAR</div>
+      </div>
+    </div>
+  </div>`;
+}
+window.calcState='';
+window.calcPress=function(v){
+  beep(500,20);
+  const d=document.getElementById('calc-display');
+  if(!d)return;
+  if(v==='c'){calcState='';d.textContent='0';return}
+  if(v==='='){
+    // Deliberately wrong answers
+    const wrong={'2+5=':'3','3+4=':'42','5+5=':'11','10/2=':'4','2*3=':'7','1+1=':'3','9+10=':'21','100/10=':'11'};
+    const expr=calcState;
+    let real;
+    try{real=Function('"use strict";return ('+expr+')')();}catch(e){real='ERR'}
+    const key=expr+'=';
+    d.textContent=wrong[key]||(String(real)+' (probably wrong)');
+    calcState='';
+    return;
+  }
+  calcState+=v;
+  d.textContent=calcState;
+};
+
+function registryContent(){
+  const keys=[
+    {k:'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run',v:[
+      {n:'PhantomOS',t:'REG_SZ',d:'C:\\Program Files\\Prank\\phantom_os.exe'},
+      {n:'SpywareAgent',t:'REG_SZ',d:'C:\\Windows\\System32\\totally_legit.exe'},
+      {n:'Keylogger',t:'REG_SZ',d:'C:\\Users\\Prankster\\AppData\\Roaming\\keylogger.sys'},
+      {n:'Miner',t:'REG_SZ',d:'C:\\ProgramData\\crypto_miner.exe'},
+    ]},
+    {k:'HKEY_CURRENT_USER\\Control Panel\\Desktop',v:[
+      {n:'Wallpaper',t:'REG_SZ',d:'C:\\Windows\\Web\\prank.jpg'},
+      {n:'ScreenSaveActive',t:'REG_SZ',d:'1 (always fake)'},
+      {n:'TileWallpaper',t:'REG_SZ',d:'0'},
+    ]},
+    {k:'HKEY_CURRENT_USER\\Software\\Prank\\Settings',v:[
+      {n:'IsPranked',t:'REG_DWORD',d:'0x00000001 (1)'},
+      {n:'PrankLevel',t:'REG_DWORD',d:'0x00000999 (∞)'},
+      {n:'UserIQ',t:'REG_DWORD',d:'0x00000000 (0) (joking)'},
+    ]},
+  ];
+  let selKey=0,selVal=0;
+  setTimeout(()=>{
+    const tree=document.getElementById('reg-tree');
+    const list=document.getElementById('reg-list');
+    if(!tree||!list)return;
+    tree.innerHTML='';
+    keys.forEach((k,i)=>{
+      const d=document.createElement('div');
+      d.textContent='📂 '+k.k.split('\\').pop();
+      d.style.cssText='padding:3px 8px;font-size:.5rem;cursor:pointer;border-radius:2px';
+      d.onmouseover=()=>d.style.background='rgba(0,255,0,.05)';
+      d.onmouseout=()=>d.style.background='';
+      d.onclick=()=>{
+        selKey=i;selVal=0;
+        tree.querySelectorAll('div').forEach(x=>x.style.background='');
+        d.style.background='rgba(0,255,0,.12)';
+        renderRegValues();
+      };
+      tree.appendChild(d);
+    });
+    if(keys.length){tree.firstChild.style.background='rgba(0,255,0,.12)';renderRegValues()}
+    function renderRegValues(){
+      if(!list)return;
+      list.innerHTML='<div style="font-size:.5rem;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--border)">'+keys[selKey].k+'</div>';
+      keys[selKey].v.forEach((val,i)=>{
+        const r=document.createElement('div');
+        r.style.cssText='padding:4px 8px;font-size:.5rem;cursor:pointer;border-bottom:1px solid rgba(30,58,47,.3);display:flex;gap:8px';
+        r.onmouseover=()=>r.style.background='rgba(0,255,0,.05)';
+        r.onmouseout=()=>r.style.background='';
+        r.onclick=()=>{
+          showToast('REGISTRY','Modified '+val.n+' = pranked_value');
+          beep(700,30);
+        };
+        r.innerHTML='<span style="color:var(--green);min-width:120px">'+val.n+'</span><span style="color:var(--orange)">'+val.t+'</span><span style="color:var(--muted)">'+val.d+'</span>';
+        list.appendChild(r);
+      });
+    }
+  },100);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:4px 8px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.5rem;display:flex;gap:8px;color:var(--muted)"><span>📋 Registry Editor</span><span style="margin-left:auto">File Edit View Favorites Help</span></div>
+    <div style="display:flex;flex:1;overflow:hidden">
+      <div id="reg-tree" style="width:150px;background:rgba(0,5,0,.3);border-right:1px solid var(--border);overflow-y:auto;padding:4px 0"></div>
+      <div id="reg-list" style="flex:1;overflow-y:auto"></div>
+    </div>
+    <div style="padding:3px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.4rem;color:var(--muted)">🐾 Editing registry — changes are visual only</div>
+  </div>`;
+}
+
+function startupContent(){
+  const progs=[
+    {n:'Phantom OS Backdoor',pub:'PrankCorp',status:'🟢 Enabled',loc:'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run'},
+    {n:'Keylogger Service',pub:'Unknown',status:'🟢 Enabled',loc:'HKLM\\SYSTEM\\CurrentControlSet\\Services'},
+    {n:'CryptoMiner',pub:'MiningCo',status:'🟢 Enabled (100% CPU)',loc:'C:\\Users\\Prankster\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'},
+    {n:'Spyware Agent v3.0',pub:'Totally Legit Inc.',status:'🟢 Enabled',loc:'HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run'},
+    {n:'Browser Hijack Helper',pub:'SearchAwesome',status:'🟢 Enabled',loc:'HKLM\\SOFTWARE\\Microsoft\\Internet Explorer\\Extensions'},
+    {n:'AdInjector DLL',pub:'AdWare Corp',status:'🟢 Enabled',loc:'HKLM\\SYSTEM\\CurrentControlSet\\Services'},
+    {n:'Telemetry Uploader',pub:'Microsoft (probably)',status:'🟢 Enabled',loc:'C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup'},
+    {n:'Fake Antivirus',pub:'DefenderSoft',status:'🔴 Disabled (good)',loc:'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run'},
+  ];
+  setTimeout(()=>{
+    document.getElementById('startup-list')?.querySelectorAll('.su-item').forEach(el=>{
+      el.onclick=function(){
+        const s=this.querySelector('.su-st');
+        if(!s)return;
+        s.textContent=s.textContent.includes('Enabled')?'🔴 Disabled':'🟢 Enabled';
+        this.style.background=s.textContent.includes('Enabled')?'rgba(0,255,0,.03)':'rgba(255,0,0,.03)';
+        showToast('STARTUP',s.textContent.includes('Disabled')?'Disabled: ':'Enabled: '+this.querySelector('.su-n')?.textContent);
+        beep(500,30);
+      };
+    });
+  },200);
+  function row(p,i){
+    return '<div class="su-item" style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(30,58,47,.3);cursor:pointer;'+(i%2?'background:rgba(0,10,0,.15)':'')+'">'+
+      '<span style="font-size:.55rem;flex:1"><span class="su-n" style="color:var(--green)">'+p.n+'</span><br><span style="font-size:.45rem;color:var(--muted)">'+p.pub+' — '+p.loc+'</span></span>'+
+      '<span class="su-st" style="font-size:.5rem;color:'+(p.status.includes('Enabled')?'var(--green)':'var(--red)')+'">'+p.status+'</span></div>';
+  }
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 10px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.55rem;color:var(--orange);display:flex;align-items:center;gap:6px"><span>🚀</span><span>Startup Programs</span><span style="margin-left:auto;font-size:.45rem;color:var(--muted)">${progs.length} items | Click to toggle</span></div>
+    <div id="startup-list" style="flex:1;overflow-y:auto;padding:4px 0">
+      ${progs.map((p,i)=>row(p,i)).join('')}
+    </div>
+    <div style="padding:4px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.45rem;color:var(--muted);display:flex;gap:12px;justify-content:center">
+      <span>🔄 Refresh</span><span>📍 Open Location</span><span>❌ Disable All</span>
+    </div>
+  </div>`;
+}
+
+function networkContent(){
+  const ips=['192.168.1.105','10.0.0.666','172.16.0.42','8.8.8.8','1.1.1.1','45.33.32.156','185.220.101.42','198.51.100.1'];
+  const proto=['TCP','UDP','HTTP','HTTPS','DNS','SSH','FTP','SMTP'];
+  const ports=[22,80,443,8080,1337,4444,6666,31337,65535];
+  const data=['GET /index.html','POST /login','SYN','ACK','DNS query: prank.local','GET /secret.docx','POST /upload','FTP retrieve: passwords.txt'];
+  setTimeout(()=>{
+    const log=document.getElementById('net-log');
+    if(!log)return;
+    const iv=setInterval(()=>{
+      const l=document.createElement('div');
+      l.style.cssText='font-size:.45rem;color:'+(Math.random()>.7?'var(--red)':'var(--muted)')+';padding:1px 0;animation:fadein .2s;font-family:monospace';
+      const src=ips[Math.floor(Math.random()*ips.length)];
+      const dst=ips[Math.floor(Math.random()*ips.length)];
+      const p=proto[Math.floor(Math.random()*proto.length)];
+      const pt=ports[Math.floor(Math.random()*ports.length)];
+      const d=data[Math.floor(Math.random()*data.length)];
+      l.textContent='['+new Date().toLocaleTimeString()+'] '+src+':'+pt+' → '+dst+':80 | '+p+' | '+d+' | '+(Math.random()>.8?'⚠️ BLOCKED':'✅ SENT');
+      log.appendChild(l);
+      log.scrollTop=log.scrollHeight;
+      while(log.children.length>50)log.removeChild(log.firstChild);
+    },500);
+    window._netIv=iv;
+  },300);
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div style="padding:6px 10px;background:var(--darker);border-bottom:1px solid var(--border);font-size:.55rem;color:var(--cyan);display:flex;align-items:center;gap:6px">
+      <span>📡</span><span>Network Traffic Monitor</span>
+      <span style="margin-left:auto;font-size:.45rem;color:var(--muted)">🟢 Capturing | Filter: all</span>
+    </div>
+    <div style="padding:4px 10px;font-size:.5rem;color:var(--muted);border-bottom:1px solid var(--border);display:flex;gap:16px">
+      <span>⬆️ 1.3 GB/s</span><span>⬇️ 4.2 GB/s</span><span>📦 13,337 packets</span><span>⚠️ 42 blocked</span>
+    </div>
+    <div id="net-log" style="flex:1;overflow-y:auto;padding:6px 10px;background:rgba(0,5,0,.3)"></div>
+    <div style="padding:4px 8px;background:var(--darker);border-top:1px solid var(--border);font-size:.45rem;color:var(--muted);display:flex;gap:12px;justify-content:center">
+      <span>⏸️ Stop</span><span>🔄 Reset</span><span>📝 Export</span><span style="color:var(--red)">⚠️ Suspicious traffic detected to 185.x.x.x</span>
+    </div>
+  </div>`;
+}
+
+// ── GLOBAL OVERLAYS / EFFECTS ──
+
+// BSOD Crash
+let bsodTimer=null;
+function scheduleBSOD(){
+  clearTimeout(bsodTimer);
+  if(window._bsodActive)return;
+  const delay=120000+Math.random()*300000;
+  bsodTimer=setTimeout(()=>{
+    if(window._bsodActive)return;
+    window._bsodActive=true;
+    const bs=document.getElementById('bsod-overlay');
+    if(bs)bs.classList.add('show');
+    try{beep(200,500);setTimeout(()=>beep(150,500),500);setTimeout(()=>beep(100,800),1000)}catch(e){}
+    const sad=document.getElementById('bsod-sad');
+    if(sad){
+      const faces=[':(',';(','D:','X(','ಥ_ಥ','(╯°□°)╯','¯\\_(ツ)_/¯'];
+      sad.textContent=faces[Math.floor(Math.random()*faces.length)];
+    }
+  },delay);
+}
+function dismissBSOD(){
+  if(!window._bsodActive)return;
+  window._bsodActive=false;
+  const bs=document.getElementById('bsod-overlay');
+  if(bs)bs.classList.remove('show');
+  scheduleBSOD();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window._bsodActive)dismissBSOD()});
+try{scheduleBSOD()}catch(e){}
+
+// Hacker Warning
+function showHackerWarning(){
+  const hw=document.getElementById('hack-warn');
+  if(!hw)return;
+  hw.classList.add('show');
+  try{beep(800,100);setTimeout(()=>beep(1200,100),150)}catch(e){}
+  const ip=document.getElementById('hw-ip');if(ip)ip.textContent='192.168.1.'+Math.floor(Math.random()*255);
+  const msgs=['BREACH DETECTED','UNAUTHORIZED ACCESS','INTRUSION ALERT','CONNECTION INTERCEPTED'];
+  const t=document.getElementById('hw-title');if(t)t.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  setTimeout(()=>{if(hw)hw.classList.remove('show')},8000);
+}
+
+// Optimizing PC (endless loop)
+let optActive=false;
+function showOptimizing(){
+  if(optActive)return;
+  optActive=true;
+  const ov=document.getElementById('optimize-overlay');
+  if(!ov)return;
+  ov.classList.add('show');
+  const bar=document.getElementById('opt-bar');
+  const tx=document.getElementById('opt-tx');
+  const msg=document.getElementById('opt-msg');
+  const steps=['Scanning registry...','Cleaning temp files...','Optimizing startup...','Defragmenting drive...','Removing bloatware...','Updating drivers...','Repairing system files...','Boosting performance...'];
+  let pct=0,si=0;
+  if(window._optIv)clearInterval(window._optIv);
+  window._optIv=setInterval(()=>{
+    pct+=Math.random()*3+.5;
+    if(pct>=99){pct=99.9;if(bar)bar.style.background='#ff8800'}
+    if(bar)bar.style.width=pct+'%';
+    if(tx)tx.textContent=pct.toFixed(1)+'%';
+    if(si<steps.length-1&&pct>si*(100/steps.length)){
+      si++;
+      if(msg)msg.textContent=steps[si];
+      if(si===steps.length-1&&msg)msg.textContent='🔄 Restarting optimization... (infinite loop)';
+    }
+  },300);
+}
+function dismissOptimizing(){
+  optActive=false;
+  clearInterval(window._optIv);
+  const ov=document.getElementById('optimize-overlay');
+  if(ov)ov.classList.remove('show');
+}
+
+// Desktop Pet
+(function(){
+  const pet=document.createElement('div');
+  pet.id='desk-pet';
+  pet.textContent='💀';
+  pet.style.cssText='position:fixed;font-size:1.5rem;z-index:9998;pointer-events:none;transition:all .3s ease;opacity:0;';
+  document.body.appendChild(pet);
+  window._petActive=false;
+  window.togglePet=function(on){
+    window._petActive=on;
+    pet.style.opacity=on?'1':'0';
+    if(!on)pet.style.display='none';
+    else pet.style.display='block';
+  };
+  document.addEventListener('mousemove',e=>{
+    if(!window._petActive)return;
+    pet.style.left=(e.clientX+20)+'px';
+    pet.style.top=(e.clientY+20)+'px';
+  });
+  // Random emoji changes
+  const faces=['💀','👻','🤡','👽','👾','💩','😈','👹'];
+  setInterval(()=>{
+    if(window._petActive)pet.textContent=faces[Math.floor(Math.random()*faces.length)];
+  },3000);
+})();
+
+// Webcam LED
+(function(){
+  const led=document.createElement('div');
+  led.id='webcam-led';
+  led.innerHTML='<span style="font-size:.45rem;color:var(--muted)">📷</span> <span style="color:var(--green);animation:led-blink 1.5s infinite">●</span> <span style="font-size:.45rem;color:var(--muted)">Camera</span>';
+  led.style.cssText='position:fixed;top:50%;right:0;transform:translateY(-50%);z-index:9999;background:rgba(0,0,0,.85);border:1px solid var(--border);border-radius:4px 0 0 4px;padding:4px 8px;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .3s;pointer-events:none';
+  document.body.appendChild(led);
+  const style=document.createElement('style');
+  style.textContent='@keyframes led-blink{0%,100%{opacity:1}50%{opacity:.2}}';
+  document.head.appendChild(style);
+  window.toggleWebcamLED=function(on){
+    led.style.opacity=on?'1':'0';
+  };
+  window.toggleWebcamLED(true); // always on by default
+})();
+
+// Screen Effects (rain, snow, fire)
+(function(){
+  const c=document.createElement('canvas');
+  c.id='fx-canvas';
+  c.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;z-index:9997;pointer-events:none;opacity:0;transition:opacity .3s';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let particles=[],fxActive=false,fxType='rain';
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  window.setScreenFX=function(type,on){
+    fxType=type||'rain';
+    fxActive=on;
+    c.style.opacity=on?'.5':'0';
+    if(on&&particles.length===0){
+      const count=Math.floor((c.width*c.height)/4000);
+      particles=Array(count).fill().map(()=>({
+        x:Math.random()*c.width,y:Math.random()*c.height,
+        len:10+Math.random()*20,spd:2+Math.random()*4,size:1+Math.random()*2
+      }));
+    }
+    if(!on)particles=[];
+  };
+  function drawFX(){
+    if(!fxActive){requestAnimationFrame(drawFX);return}
+    ctx.clearRect(0,0,c.width,c.height);
+    if(fxType==='rain'){
+      ctx.strokeStyle='rgba(100,180,255,.4)';
+      ctx.lineWidth=1;
+      particles.forEach(p=>{
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+p.len);
+        ctx.stroke();
+        p.y+=p.spd;
+        if(p.y>c.height){p.y=-p.len;p.x=Math.random()*c.width}
+      });
+    }else if(fxType==='snow'){
+      ctx.fillStyle='rgba(255,255,255,.6)';
+      particles.forEach(p=>{
+        ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+        p.y+=p.spd*.5;p.x+=Math.sin(p.y*.01)*.5;
+        if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}
+      });
+    }else if(fxType==='fire'){
+      particles.forEach(p=>{
+        const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*4);
+        g.addColorStop(0,'rgba(255,200,50,.8)');g.addColorStop(.5,'rgba(255,100,0,.4)');g.addColorStop(1,'rgba(255,0,0,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.size*4,0,Math.PI*2);ctx.fill();
+        p.y-=p.spd*.3;p.x+=Math.sin(p.y*.05)*.5;
+        if(p.y<-20||Math.random()>.99){p.y=c.height+10;p.x=Math.random()*c.width}
+      });
+    }
+    requestAnimationFrame(drawFX);
+  }
+  drawFX();
+})();
+
+// Desktop Snow/Ash overlay
+(function(){
+  const c=document.createElement('canvas');
+  c.id='ash-canvas';
+  c.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;z-index:9996;pointer-events:none;opacity:0;transition:opacity .5s';
+  document.body.appendChild(c);
+  const ctx=c.getContext('2d');
+  let pts=[],active=false;
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  window.toggleAsh=function(on){
+    active=on;c.style.opacity=on?'.3':'0';
+    if(on&&pts.length===0){
+      pts=Array(Math.floor((c.width*c.height)/3000)).fill().map(()=>({x:Math.random()*c.width,y:Math.random()*c.height,s:.5+Math.random()*2,sp:.2+Math.random()*1,w:Math.random()*2}));
+    }
+    if(!on)pts=[];
+  };
+  function drawAsh(){
+    if(!active){requestAnimationFrame(drawAsh);return}
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.fillStyle='rgba(180,180,180,.5)';
+    pts.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill();
+      p.y+=p.sp;p.x+=Math.sin(p.y*.02)*.3;
+      if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}
+    });
+    requestAnimationFrame(drawAsh);
+  }
+  drawAsh();
+})();
+
+// Popup Flood
+function popupFlood(){
+  const faces=['💀','👻','🤡','👽','👾','💩','😈','👹','🎃','🤖'];
+  let spawned=0;
+  const iv=setInterval(()=>{
+    if(spawned>=5){clearInterval(iv);return}
+    spawned++;
+    const face=faces[Math.floor(Math.random()*faces.length)];
+    const x=100+Math.random()*(innerWidth-300);
+    const y=100+Math.random()*(innerHeight-240);
+    const w=document.createElement('div');
+    w.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;z-index:9990;background:rgba(8,12,16,.98);border:2px solid var(--red);border-radius:5px;padding:16px 24px;font-size:.8rem;color:var(--text);text-align:center;box-shadow:0 0 30px rgba(255,0,0,.2);animation:win-in .15s ease;cursor:pointer';
+    w.innerHTML='<div style="font-size:2rem;margin-bottom:8px">'+face+'</div><div style="font-size:.6rem;color:var(--red);margin-bottom:6px">⚠️ PRANK DETECTED</div><div style="font-size:.5rem;color:var(--muted)">Click to close (if you can)</div>';
+    w.onclick=function(){
+      this.style.animation='win-in .15s ease reverse';
+      setTimeout(()=>this.remove(),150);
+      beep(800,30);
+    };
+    // auto-close after 15s
+    setTimeout(()=>{if(w.parentNode)w.remove()},15000);
+    document.body.appendChild(w);
+    beep(600+spawned*100,50);
+  },600);
+  showToast('💥 POPUP FLOOD','Initiating chain reaction... brace yourself!');
+}
+
+// ── CONTEXT MENU ──
+function openCtx(e){
+  const m=document.getElementById('ctx-menu');
+  m.style.left=Math.min(e.clientX,innerWidth-190)+'px';
+  m.style.top=Math.min(e.clientY,innerHeight-40-220)+'px';
+  m.classList.add('open');
+  beep(440,30);
+}
+function closeCtx(){document.getElementById('ctx-menu').classList.remove('open')}
+
+function actArrange(){closeCtx();showToast('ARRANGE','Icons arranged. (Not really.)')}
+function actRefresh(){closeCtx();showToast('REFRESH','Desktop refreshed.')}
+function actAbout(){closeCtx();showToast('ABOUT','PROJECT PRANK OS v2.0 — Prank responsibly ☠️')}
+
+const WALLPAPERS=['wp-grid','wp-dark','wp-blue','wp-red','wp-matrix'];
+let wpIdx=0;
+function actWallpaper(){
+  closeCtx();
+  const d=document.getElementById('desktop');
+  WALLPAPERS.forEach(w=>d.classList.remove(w));
+  wpIdx=(wpIdx+1)%WALLPAPERS.length;
+  d.classList.add(WALLPAPERS[wpIdx]);
+  showToast('WALLPAPER','Changed to: '+WALLPAPERS[wpIdx].replace('wp-','').toUpperCase());
+}
+
+// ── CONTEXT MENU TOGGLES ──
+let _petTog=false,_fxTog=false,_fxType='rain',_ledTog=true,_ashTog=false;
+let _fxTypes=['rain','snow','fire'];
+function togglePet(){
+  closeCtx();_petTog=!_petTog;togglePetFn(_petTog);
+  showToast('PET',_petTog?'🐾 Desktop pet unleashed!':'🐾 Desktop pet banished.');
+}
+function togglePetFn(on){if(window.togglePet)window.togglePet(on)}
+function toggleFX(){
+  closeCtx();
+  _fxTog=!_fxTog;
+  if(_fxTog){_fxType=_fxTypes[Math.floor(Math.random()*_fxTypes.length)];setScreenFX(_fxType,true)}
+  else setScreenFX(null,false);
+  const n={rain:'🌧️ Rain',snow:'❄️ Snow',fire:'🔥 Fire'};
+  showToast('FX',_fxTog?'Effect: '+(n[_fxType]||_fxType):'Effects off');
+}
+function toggleWebcamLED(){
+  closeCtx();_ledTog=!_ledTog;toggleWebcamLEDFn(_ledTog);
+  showToast('WEBCAM',_ledTog?'📷 Webcam LED: ON (watching you)':'📷 Webcam LED: OFF (lying)');
+}
+function toggleWebcamLEDFn(on){if(window.toggleWebcamLED)window.toggleWebcamLED(on)}
+function toggleAsh(){
+  closeCtx();_ashTog=!_ashTog;toggleAshFn(_ashTog);
+  showToast('ASH',_ashTog?'🌫️ Particles falling':'🌫️ Particles cleared');
+}
+function toggleAshFn(on){if(window.toggleAsh)window.toggleAsh(on)}
+
+// ── LOCK SCREEN ──
+let locked=false;
+function toggleLock(){
+  closeCtx();closeStart();
+  locked=!locked;
+  const ls=document.getElementById('lock-screen');
+  ls.classList.toggle('show',locked);
+  if(locked){
+    const n=new Date();
+    document.getElementById('lock-time').textContent=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false});
+    document.getElementById('lock-date').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    document.getElementById('lock-err').textContent='';
+    document.getElementById('lock-input').value='';
+    setTimeout(()=>document.getElementById('lock-input').focus(),100);
+  }
+}
+document.getElementById('lock-input').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const inp=document.getElementById('lock-input');
+  const val=inp.value.trim().toLowerCase();
+  if(val==='prank'||val===''||Math.random()>.3){
+    document.getElementById('lock-err').textContent='❌ Incorrect PIN';
+    inp.value='';beep(300,150);
+  }else{
+    showToast('UNLOCKED','Welcome back.');
+    toggleLock();
+  }
+});
+
+// ── TOAST ──
+function showToast(title,msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toastTitle').textContent=title;
+  document.getElementById('toastMsg').textContent=msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── BACK ──
+function goBack(){
+  if(document.referrer){window.history.back()}else{showToast('← BACK','No previous page in history.')}
+}
+
+// ── FULLSCREEN ──
+function toggleFullscreen(){
+  closeCtx();
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{})}else{document.exitFullscreen().catch(()=>{})}
+}
+
+// ── SKULL ──
+function skullPrank(){
+  const el=document.getElementById('skull-btn');
+  el.classList.remove('shaking');void el.offsetWidth;el.classList.add('shaking');
+  showToast('☠️ SKULL',"This button doesn't do anything.");
+  el.addEventListener('animationend',()=>el.classList.remove('shaking'),{once:true});
+}
+
+// ── KONAMI CODE EASTER EGG ──
+const KONAMI=[38,38,40,40,37,39,37,39,66,65];
+let kIdx=0;
+document.addEventListener('keydown',e=>{
+  if(e.keyCode===KONAMI[kIdx]){kIdx++;if(kIdx>=KONAMI.length){kIdx=0;konamiEgg()}}else{kIdx=0}
+});
+function konamiEgg(){
+  showToast('🎮 EASTER EGG','KONAMI CODE ACTIVATED!');
+  beep(523,100);setTimeout(()=>beep(659,100),100);setTimeout(()=>beep(784,100),200);
+  document.getElementById('desktop').style.background='linear-gradient(135deg,#0a001a,#1a0033,#0a001a)';
+  setTimeout(()=>document.getElementById('desktop').className='wp-grid',3000);
+}
+
+// ── CLICK EASTER EGG ──
+let clickCount=0;
+document.getElementById('cw-time').addEventListener('click',()=>{
+  clickCount++;
+  if(clickCount>=7){
+    clickCount=0;
+    showToast('🎉 SECRET','You found the clock easter egg!');
+    beep(880,80);setTimeout(()=>beep(1100,80),100);
+  }
+});
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCtx();closeStart();dismissNotif();hideTrayPopups();if(optActive)dismissOptimizing();if(window._bsodActive)dismissBSOD()}
+  if(e.key==='F11'){e.preventDefault();toggleFullscreen()}
+  if(e.ctrlKey&&e.altKey&&e.key==='Delete'){
+    e.preventDefault();
+    showToast('🔐 CTRL+ALT+DEL','Task Manager would open. Try it. Oh wait, it\'s a prank.');
+    beep(300,200);
+  }
+});
+
+// ── TRAY POPUPS ──
+function hideTrayPopups(){
+  document.getElementById('cal-popup').classList.remove('show');
+  document.getElementById('vol-popup').classList.remove('show');
+}
+document.getElementById('tb-clock').addEventListener('click',e=>{
+  e.stopPropagation();
+  hideTrayPopups();
+  const cal=document.getElementById('cal-popup');
+  cal.classList.toggle('show');
+  if(cal.classList.contains('show'))renderCalendar();
+});
+document.getElementById('tb-vol').addEventListener('click',e=>{
+  e.stopPropagation();
+  hideTrayPopups();
+  document.getElementById('vol-popup').classList.toggle('show');
+});
+document.getElementById('vol-slider').addEventListener('input',function(){
+  document.getElementById('vol-pct').textContent=this.value;
+  muted=this.value==0;
+  document.getElementById('tb-vol').textContent=this.value==0?'🔇':'🔊';
+});
+document.addEventListener('click',()=>hideTrayPopups());
+
+function renderCalendar(){
+  const n=new Date();
+  const hdr=document.getElementById('cal-hdr');
+  hdr.textContent=n.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const grid=document.getElementById('cal-grid');
+  grid.innerHTML='';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{
+    const s=document.createElement('span');s.className='dw';s.textContent=d;grid.appendChild(s);
+  });
+  const y=n.getFullYear(),m=n.getMonth();
+  const fd=new Date(y,m,1).getDay();
+  const dim=new Date(y,m+1,0).getDate();
+  for(let i=0;i<fd;i++){const s=document.createElement('span');grid.appendChild(s)}
+  for(let d=1;d<=dim;d++){
+    const s=document.createElement('span');s.textContent=d;
+    if(d===n.getDate())s.className='today';
+    grid.appendChild(s);
+  }
+}
+
+// ── DRAGGABLE CLOCK ──
+(function(){
+  const cw=document.getElementById('clock-widget');
+  let dragging=false,ox=0,oy=0,ex=0,ey=0;
+  cw.style.cursor='grab';cw.style.pointerEvents='auto';
+  cw.addEventListener('mousedown',e=>{
+    dragging=true;ox=e.clientX;oy=e.clientY;
+    const r=cw.getBoundingClientRect();
+    ex=r.left;ey=r.top;
+    cw.style.cursor='grabbing';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-ox,dy=e.clientY-oy;
+    cw.style.left=(ex+dx)+'px';cw.style.top=(ey+dy)+'px';
+    cw.style.right='auto';
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!dragging)return;
+    dragging=false;cw.style.cursor='grab';
+  });
+})();
+
+// ── RANDOM NOTIFICATIONS ──
+let notifCount=0;
+function showNotif(title,msg,icon){
+  const c=document.getElementById('notif-container');
+  const n=document.createElement('div');n.className='notif';
+  n.innerHTML='<div class="nt">'+(icon||'💬')+' '+title+'</div><div class="nm">'+msg+'</div>';
+  n.onclick=()=>{n.remove();beep(600,30)};
+  c.appendChild(n);
+  notifCount++;
+  setTimeout(()=>{if(n.parentNode)n.remove()},6000);
+  beep(660,40);
+}
+function dismissNotif(){
+  const c=document.getElementById('notif-container');
+  while(c.lastChild)c.removeChild(c.lastChild);
+}
+setTimeout(()=>{
+  const msgs=[
+    {t:'Windows Update',m:'Critical security patch ready. Restart required.',i:'🔄'},
+    {t:'Antivirus Alert',m:'Trojan detected: Win32/Phantom.A!',i:'🛡️'},
+    {t:'Disk Full',m:'C: drive is almost full (99.9% used).',i:'💾'},
+    {t:'Network Found',m:'Wi-Fi: "Police_Van_5" available.',i:'📡'},
+    {t:'Backup Complete',m:'Your files have been uploaded to the cloud.',i:'☁️'},
+    {t:'Printer Ready',m:'HP LaserJet 4200 is online and waiting.',i:'🖨️'},
+    {t:'Java Update',m:'Java 8 Update 420 is ready to install.',i:'☕'},
+    {t:'Firewall Alert',m:'Unauthorized access attempt blocked from 192.168.1.105.',i:'🔥'},
+    {t:'Battery Low',m:'Your system battery is critically low (2%).',i:'🔋'},
+    {t:'New Device',m:'Unknown USB device detected. Scan recommended.',i:'🔌'},
+  ];
+  let ni=0;
+  setInterval(()=>{
+    const m=msgs[ni%msgs.length];
+    ni++;
+    showNotif(m.t,m.m,m.i);
+  },15000+Math.random()*10000);
+},5000);
+
+// ── MATRIX RAIN ──
+(function(){
+  const c=document.getElementById('matrix-canvas');
+  const ctx=c.getContext('2d');
+  let chars='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF';
+  let fontSize=12;
+  let drops=[];
+  function resize(){
+    c.width=window.innerWidth;
+    c.height=window.innerHeight;
+    const cols=Math.floor(c.width/fontSize);
+    drops=Array(cols).fill(1);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  function draw(){
+    ctx.fillStyle='rgba(0,0,0,.05)';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='#0f0';
+    ctx.font=fontSize+'px monospace';
+    for(let i=0;i<drops.length;i++){
+      const char=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(char,i*fontSize,drops[i]*fontSize);
+      if(drops[i]*fontSize>c.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    }
+  }
+  let mIv=setInterval(draw,50);
+  let mActive=false;
+  window.toggleMatrixRain=function(on){
+    const el=document.getElementById('matrix-canvas');
+    if(on&&!mActive){
+      el.classList.add('active');
+      mActive=true;
+    }else if(!on&&mActive){
+      el.classList.remove('active');
+      mActive=false;
+    }
+  };
+})();
+
+// ── MATRIX WALLPAPER TOGGLE ──
+// Override wallpaper cycle to include matrix rain
+const _origActWallpaper=actWallpaper;
+actWallpaper=function(){
+  closeCtx();
+  const d=document.getElementById('desktop');
+  WALLPAPERS.forEach(w=>d.classList.remove(w));
+  wpIdx=(wpIdx+1)%(WALLPAPERS.length+1);
+  if(wpIdx<WALLPAPERS.length){
+    d.classList.add(WALLPAPERS[wpIdx]);
+    toggleMatrixRain(false);
+    showToast('WALLPAPER','Changed to: '+WALLPAPERS[wpIdx].replace('wp-','').toUpperCase());
+  }else{
+    // Matrix rain "wallpaper"
+    toggleMatrixRain(true);
+    showToast('WALLPAPER','Changed to: MATRIX RAIN (animated)');
+  }
+};
+
+// ── SCREENSAVER ──
+let ssTimer=null;
+let ssActive=false;
+function resetSsTimer(){
+  if(ssActive){
+    ssActive=false;
+    document.getElementById('ss-overlay').classList.remove('show');
+  }
+  clearTimeout(ssTimer);
+  ssTimer=setTimeout(()=>{
+    ssActive=true;
+    const ss=document.getElementById('ss-overlay');
+    ss.classList.add('show');
+    function upd(){document.getElementById('ss-clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+    upd();
+    setInterval(upd,1000);
+  },120000); // 2 min idle
+}
+document.addEventListener('mousemove',resetSsTimer);
+document.addEventListener('keydown',resetSsTimer);
+document.addEventListener('click',resetSsTimer);
+document.addEventListener('scroll',resetSsTimer);
+resetSsTimer();
+
+// ── SESSION SAVING ──
+function saveSession(){
+  try{
+    const state={wpIdx:wpIdx,muted:muted};
+    localStorage.setItem('prankOS_session',JSON.stringify(state));
+  }catch(e){}
+}
+function loadSession(){
+  try{
+    const raw=localStorage.getItem('prankOS_session');
+    if(!raw)return;
+    const state=JSON.parse(raw);
+    if(typeof state.wpIdx==='number'){
+      wpIdx=state.wpIdx;
+      const d=document.getElementById('desktop');
+      WALLPAPERS.forEach(w=>d.classList.remove(w));
+      if(wpIdx<WALLPAPERS.length)d.classList.add(WALLPAPERS[wpIdx]);
+    }
+    if(typeof state.muted==='boolean'){
+      muted=state.muted;
+      document.getElementById('tb-vol').textContent=muted?'🔇':'🔊';
+    }
+  }catch(e){}
+}
+setInterval(saveSession,30000);
+window.addEventListener('beforeunload',saveSession);
+loadSession();
+
+
+
+// ── INIT ──
+// ── PWA ──
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+renderDesktop();
+renderStartMenu();
+setTimeout(()=>showToast('WELCOME','PROJECT PRANK OS v2.0 loaded. Double-click any icon to launch a prank.'),2500);
+</script>
+</body>
+</html>

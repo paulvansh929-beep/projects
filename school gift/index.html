@@ -1,0 +1,374 @@
+<!--yooo devloper hi!-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>SCHOOL BYEEEE</title>
+</head>
+<body>
+
+    <div class="intro" id="intro">
+        <h1 id="introTitle"></h1>
+        <div class="sub">salut mes amis &middot; bonne continuation</div>
+        <button class="skip-btn" id="skipIntro">passer &rarr;</button>
+    </div>
+
+    <button class="music-btn" id="musicBtn">&#9835;</button>
+
+    <div class="particles" id="particles"></div>
+    <div class="confetti-container" id="confetti"></div>
+
+    <div id="pageContent" style="opacity:0; transition: opacity 0.8s ease;">
+
+    <div class="message-card">
+        <h3 class="title">salut mes amis, c'est un petit cadeau que je peux vous offrir !!!!</h3>
+        <hr>
+        <p class="title" id="typingText"></p>
+    </div>
+
+    <div class="image-grid" id="imageGrid">
+        <div class="polaroid"><img src="photos/Image (1).jpg" alt="1"><div class="caption">&#x1F4F8; souvenir 1</div></div>
+        <div class="polaroid"><img src="photos/Image (2).jpg" alt="2"><div class="caption">&#x1F4F8; souvenir 2</div></div>
+        <div class="polaroid"><img src="photos/Image (3).jpg" alt="3"><div class="caption">&#x1F4F8; souvenir 3</div></div>
+        <div class="polaroid"><img src="photos/Image (4).jpg" alt="4"><div class="caption">&#x1F4F8; souvenir 4</div></div>
+        <div class="polaroid"><img src="photos/Image (5).jpg" alt="5"><div class="caption">&#x1F4F8; souvenir 5</div></div>
+        <div class="polaroid"><img src="photos/Image (6).jpg" alt="6"><div class="caption">&#x1F4F8; souvenir 6</div></div>
+        <div class="polaroid"><img src="photos/Image (7).jpg" alt="7"><div class="caption">&#x1F4F8; souvenir 7</div></div>
+        <div class="polaroid"><img src="photos/Image (8).jpg" alt="8"><div class="caption">&#x1F4F8; souvenir 8</div></div>
+        <div class="polaroid"><img src="photos/Image (9).jpg" alt="9"><div class="caption">&#x1F4F8; souvenir 9</div></div>
+    </div>
+
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <span class="close-btn" id="closeBtn">&times;</span>
+        <span class="nav-btn prev" id="prevBtn">&#10094;</span>
+        <span class="nav-btn next" id="nextBtn">&#10095;</span>
+        <img id="lightboxImg" src="" alt="lightbox">
+        <span class="counter" id="counter"></span>
+    </div>
+
+    <script>
+        // ===== INTRO =====
+        const intro = document.getElementById('intro');
+        const introTitle = document.getElementById('introTitle');
+        const skipBtn = document.getElementById('skipIntro');
+        const pageContent = document.getElementById('pageContent');
+
+        const text = 'S C H O O L   B Y E E E E';
+        text.split('').forEach(ch => {
+            const span = document.createElement('span');
+            span.textContent = ch === ' ' ? '\u00A0' : ch;
+            introTitle.appendChild(span);
+        });
+
+        function hideIntro() {
+            intro.classList.add('hidden');
+            pageContent.style.opacity = '1';
+            if (musicCtx) musicCtx.resume();
+            setTimeout(() => { intro.style.display = 'none'; }, 800);
+        }
+
+        setTimeout(hideIntro, 3200);
+        skipBtn.addEventListener('click', hideIntro);
+
+        // ===== TYPING EFFECT =====
+        const typingEl = document.getElementById('typingText');
+        const fullText = "je vous aime tous, et je vous souhaite une bonne continuation dans votre vie, et j'esp\u00e8re que vous allez r\u00e9ussir dans tout ce que vous faites, et que vous allez atteindre tous vos objectifs, et que vous allez \u00eatre heureux dans votre vie, et que vous allez avoir une bonne sant\u00e9, et que vous allez avoir une bonne famille, et que vous allez avoir une bonne carri\u00e8re, et que vous allez avoir une bonne vie en g\u00e9n\u00e9ral, et que vous allez \u00eatre heureux pour toujours !!!!";
+        let charIndex = 0;
+
+        function typeChar() {
+            if (charIndex < fullText.length) {
+                typingEl.textContent += fullText[charIndex];
+                charIndex++;
+                const delay = fullText[charIndex - 1] === ',' || fullText[charIndex - 1] === '!' ? 60 : 25;
+                setTimeout(typeChar, delay);
+            } else {
+                const cursor = typingEl.querySelector('.typing-cursor');
+                if (cursor) cursor.style.animation = 'none';
+            }
+        }
+
+        // Start typing after intro hides
+        const observer = new MutationObserver(() => {
+            if (intro.classList.contains('hidden')) {
+                setTimeout(typeChar, 500);
+                observer.disconnect();
+            }
+        });
+        if (intro.classList.contains('hidden')) {
+            setTimeout(typeChar, 800);
+        } else {
+            observer.observe(intro, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        // ===== CURSOR SPARKLES =====
+        const sparkleEmojis = ['\u2728', '\u2B50', '\u2764\uFE0F', '\uD83D\uDC96', '\uD83C\uDF1F', '\uD83D\uDCAB'];
+        let sparkleTimer;
+
+        function spawnSparkle(x, y) {
+            const s = document.createElement('div');
+            s.className = 'sparkle';
+            s.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+            s.style.left = x + 'px';
+            s.style.top = y + 'px';
+            s.style.fontSize = (12 + Math.random() * 12) + 'px';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 900);
+        }
+
+        document.addEventListener('mousemove', e => {
+            clearTimeout(sparkleTimer);
+            sparkleTimer = setTimeout(() => spawnSparkle(e.clientX, e.clientY), 20);
+        });
+
+        document.addEventListener('touchmove', e => {
+            const t = e.touches[0];
+            spawnSparkle(t.clientX, t.clientY);
+        }, { passive: true });
+
+        // ===== 3D TILT =====
+        const grid = document.getElementById('imageGrid');
+        const polaroids = document.querySelectorAll('.polaroid');
+
+        function applyTilt(x, y) {
+            const rect = grid.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = (x - cx) / rect.width;
+            const dy = (y - cy) / rect.height;
+            const rotX = -dy * 15;
+            const rotY = dx * 15;
+
+            polaroids.forEach((p, i) => {
+                const offset = (i % 2 === 0 ? 1 : -1) * (i * 0.5);
+                p.style.transform = 'rotateX(' + (rotX + offset) + 'deg) rotateY(' + (rotY + offset) + 'deg) rotate(' + (i % 2 === 0 ? 1 : -1) + 'deg)';
+            });
+        }
+
+        function resetTilt() {
+            polaroids.forEach((p, i) => {
+                p.style.transform = 'rotate(' + (i % 2 === 0 ? 1 : -1) + 'deg)';
+            });
+        }
+
+        document.addEventListener('mousemove', e => applyTilt(e.clientX, e.clientY));
+
+        grid.addEventListener('mouseleave', resetTilt);
+
+        // Mobile gyroscope tilt
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', e => {
+                if (e.gamma !== null && e.beta !== null) {
+                    const x = (e.gamma / 45) * window.innerWidth / 2 + window.innerWidth / 2;
+                    const y = (e.beta / 45) * window.innerHeight / 2 + window.innerHeight / 2;
+                    applyTilt(x, y);
+                }
+            });
+        }
+
+        // ===== FIREWORKS ON CLICK =====
+        const fireworkColors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6bff', '#ff9f43', '#00d2d3', '#fff'];
+
+        function spawnFirework(x, y) {
+            const count = 24;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'firework-particle';
+                const angle = (i / count) * 360;
+                const dist = 40 + Math.random() * 80;
+                const rad = angle * Math.PI / 180;
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.background = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+                p.style.setProperty('--dx', Math.cos(rad) * dist + 'px');
+                p.style.setProperty('--dy', Math.sin(rad) * dist + 'px');
+                p.style.width = (4 + Math.random() * 6) + 'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = (0.6 + Math.random() * 0.6) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.closest('.lightbox') || e.target.closest('.music-btn')) return;
+            spawnFirework(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchstart', e => {
+            if (e.target.closest('.lightbox') || e.target.closest('.music-btn')) return;
+            const t = e.touches[0];
+            spawnFirework(t.clientX, t.clientY);
+        }, { passive: true });
+
+        // ===== BACKGROUND MUSIC (Web Audio API) =====
+        let musicCtx = null;
+        let musicPlaying = false;
+        let musicGain = null;
+        let musicTimeout = null;
+        const musicBtn = document.getElementById('musicBtn');
+
+        function createMusic() {
+            musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+            musicGain = musicCtx.createGain();
+            musicGain.gain.value = 0.15;
+            musicGain.connect(musicCtx.destination);
+
+            const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+            // Melody: indices into pentatonic, negative = rest
+            const melody = [0, 2, 4, 3, 2, 0, 1, 2, 1, 0, 2, 4, 3, 2, 0, -1, 2, 4, 5, 4, 2, 0, 1, 0, 4, 3, 2, 1, 2, 3, 4, 2];
+            const noteLen = 0.35;
+            let time = 0;
+
+            function scheduleNote(freq, start, dur) {
+                const osc = musicCtx.createOscillator();
+                const noteGain = musicCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                noteGain.gain.setValueAtTime(0, start);
+                noteGain.gain.linearRampToValueAtTime(0.08, start + 0.03);
+                noteGain.gain.linearRampToValueAtTime(0, start + dur - 0.05);
+                osc.connect(noteGain);
+                noteGain.connect(musicGain);
+                osc.start(start);
+                osc.stop(start + dur);
+            }
+
+            melody.forEach((idx, i) => {
+                if (idx >= 0) {
+                    const freq = pentatonic[idx];
+                    scheduleNote(freq, time, noteLen * 0.9);
+                }
+                time += noteLen;
+            });
+
+            // Schedule next loop
+            musicTimeout = setTimeout(() => {
+                if (musicPlaying) createMusic();
+            }, time * 1000 + 200);
+        }
+
+        function toggleMusic() {
+            if (!musicCtx) {
+                createMusic();
+                musicPlaying = true;
+                musicBtn.classList.add('playing');
+                musicBtn.innerHTML = '&#9835;';
+            } else if (musicPlaying) {
+                clearTimeout(musicTimeout);
+                musicCtx.close();
+                musicCtx = null;
+                musicPlaying = false;
+                musicBtn.classList.remove('playing');
+                musicBtn.innerHTML = '&#9835;';
+            } else {
+                musicCtx = null;
+                createMusic();
+                musicPlaying = true;
+                musicBtn.classList.add('playing');
+                musicBtn.innerHTML = '&#9835;';
+            }
+        }
+
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // ===== LIGHTBOX =====
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const closeBtn = document.getElementById('closeBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const counter = document.getElementById('counter');
+        const gridImages = document.querySelectorAll('.polaroid img');
+        let currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            lightboxImg.src = gridImages[currentIndex].src;
+            counter.textContent = (currentIndex + 1) + ' / ' + gridImages.length;
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function prevImage(e) {
+            e.stopPropagation();
+            currentIndex = (currentIndex - 1 + gridImages.length) % gridImages.length;
+            lightboxImg.src = gridImages[currentIndex].src;
+            counter.textContent = (currentIndex + 1) + ' / ' + gridImages.length;
+        }
+
+        function nextImage(e) {
+            e.stopPropagation();
+            currentIndex = (currentIndex + 1) % gridImages.length;
+            lightboxImg.src = gridImages[currentIndex].src;
+            counter.textContent = (currentIndex + 1) + ' / ' + gridImages.length;
+        }
+
+        gridImages.forEach((img, i) => {
+            img.parentElement.addEventListener('click', function() { openLightbox(i); });
+        });
+
+        closeBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', closeLightbox);
+        lightboxImg.addEventListener('click', e => e.stopPropagation());
+        prevBtn.addEventListener('click', prevImage);
+        nextBtn.addEventListener('click', nextImage);
+
+        document.addEventListener('keydown', e => {
+            if (!lightbox.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') prevImage(e);
+            if (e.key === 'ArrowRight') nextImage(e);
+        });
+
+        let touchStartX = 0;
+        lightbox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+        lightbox.addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) prevImage(e);
+                else nextImage(e);
+            }
+        });
+
+        // ===== PARTICLES & CONFETTI =====
+        const particles = document.getElementById('particles');
+        const emojis = ['\u2764\uFE0F', '\u2728', '\uD83C\uDF1F', '\uD83D\uDCAB', '\uD83C\uDF89', '\uD83C\uDF38', '\uD83D\uDC96', '\u2B50'];
+        const pCount = window.innerWidth < 600 ? 10 : 20;
+        for (let i = 0; i < pCount; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            p.style.left = Math.random() * 100 + '%';
+            p.style.fontSize = (14 + Math.random() * 20) + 'px';
+            p.style.animationDuration = (10 + Math.random() * 15) + 's';
+            p.style.animationDelay = (Math.random() * 10) + 's';
+            particles.appendChild(p);
+        }
+
+        const confetti = document.getElementById('confetti');
+        const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6bff', '#ff9f43', '#00d2d3'];
+        for (let i = 0; i < 60; i++) {
+            const c = document.createElement('div');
+            c.className = 'confetti-piece';
+            c.style.left = Math.random() * 100 + '%';
+            c.style.top = '-10px';
+            c.style.width = (6 + Math.random() * 8) + 'px';
+            c.style.height = (6 + Math.random() * 8) + 'px';
+            c.style.background = colors[Math.floor(Math.random() * colors.length)];
+            c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            c.style.animationDuration = (2 + Math.random() * 3) + 's';
+            c.style.animationDelay = (Math.random() * 2) + 's';
+            confetti.appendChild(c);
+        }
+    </script>
+</body>
+</html>

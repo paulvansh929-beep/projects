@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠ THREAT SCANNER</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background: #000a03;
+  color: #00ff41;
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  cursor: crosshair;
+}
+
+/* Scanlines */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.12) 2px,rgba(0,0,0,.12) 4px);
+  pointer-events:none;z-index:9999;
+}
+
+header{
+  border-bottom:1px solid rgba(0,255,65,.2);
+  padding:10px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(0,10,0,.8);
+}
+.logo{
+  font-size:1.2rem;font-weight:bold;letter-spacing:3px;
+  text-shadow:0 0 15px #00ff41,0 0 30px rgba(0,255,65,.5);
+}
+.status{font-size:0.65rem;color:#4aff6a88;letter-spacing:2px;}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ff41;animation:blink 1s infinite;margin-right:4px;}
+@keyframes blink{50%{opacity:0.1}}
+
+.main{
+  padding:20px;
+  max-width:800px;
+  margin:0 auto;
+}
+
+.scan-stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:20px;
+}
+.stat-box{
+  border:1px solid rgba(0,255,65,.2);
+  background:rgba(0,10,0,.5);
+  padding:12px;
+  text-align:center;
+}
+.stat-label{font-size:0.55rem;color:#4aff6a88;letter-spacing:2px;margin-bottom:4px;text-transform:uppercase;}
+.stat-value{font-size:1.5rem;color:#00ff41;font-weight:bold;}
+.stat-value.red{color:#ff2244;}
+.stat-value.yellow{color:#ffaa00;}
+
+.progress-section{
+  margin-bottom:20px;
+}
+.progress-label{
+  display:flex;justify-content:space-between;
+  font-size:0.7rem;color:#4aff6a;letter-spacing:2px;
+  margin-bottom:5px;
+}
+.progress-bar-wrap{
+  height:8px;background:#001a05;
+  border:1px solid rgba(0,255,65,.2);
+  overflow:hidden;
+}
+.progress-bar-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#00aa2b,#00ff41);
+  box-shadow:0 0 8px #00ff41;
+  transition:width 0.05s linear;
+}
+
+.threat-log{
+  border:1px solid rgba(0,255,65,.2);
+  background:rgba(0,5,0,.8);
+  height:300px;
+  overflow-y:auto;
+  padding:10px;
+  margin-bottom:20px;
+  font-size:0.7rem;
+  line-height:1.8;
+}
+.threat-log::-webkit-scrollbar{width:3px;}
+.threat-log::-webkit-scrollbar-track{background:#000;}
+.threat-log::-webkit-scrollbar-thumb{background:#003b0f;}
+.log-line{margin-bottom:2px;animation:fadein 0.15s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(2px);}to{opacity:1;transform:none;}}
+.log-line.found{color:#ff2244;}
+.log-line.clean{color:#00aa2b;}
+.log-line.info{color:#4aff6a88;}
+.log-line.warn{color:#ffaa00;}
+.log-line.threat{color:#ff2244;font-weight:bold;}
+
+.actions{
+  display:flex;gap:10px;
+}
+.btn{
+  flex:1;
+  background:transparent;
+  border:2px solid #00ff41;
+  color:#00ff41;
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.75rem;
+  letter-spacing:2px;
+  padding:12px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+}
+.btn:hover{background:rgba(0,255,65,.1);box-shadow:0 0 15px rgba(0,255,65,.3);}
+.btn:disabled{border-color:#003b0f;color:#003b0f;cursor:not-allowed;box-shadow:none;background:transparent;}
+.btn.red{border-color:#ff2244;color:#ff2244;}
+.btn.red:hover{background:rgba(255,34,68,.1);box-shadow:0 0 15px rgba(255,34,68,.3);}
+
+.home-link{
+  position:fixed;bottom:10px;left:14px;
+  color:#1a4020;font-size:0.6rem;
+  letter-spacing:1px;z-index:100;
+  text-decoration:none;border:1px solid #1a4020;padding:3px 10px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚠ PHANTOM DEFENDER</div>
+  <div class="status"><span class="dot"></span> REAL-TIME PROTECTION: ACTIVE</div>
+</header>
+
+<div class="main">
+  <div class="scan-stats">
+    <div class="stat-box">
+      <div class="stat-label">Scanned</div>
+      <div class="stat-value" id="scannedFiles">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Infected</div>
+      <div class="stat-value red" id="infectedFiles">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Cleaned</div>
+      <div class="stat-value" id="cleanedFiles">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Threats</div>
+      <div class="stat-value yellow" id="threatLevel">LOW</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span id="scanPhase">INITIALIZING SCAN ENGINE...</span>
+      <span id="scanPct">0%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div class="threat-log" id="threatLog">
+    <div class="log-line info">// Phantom Defender v9.4 — Scan engine loaded</div>
+    <div class="log-line info">// Threat database: 2,847,331 known signatures</div>
+    <div class="log-line info">// Heuristic analysis: ENABLED</div>
+    <div class="log-line info">// Awaiting user command...</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="scanBtn" onclick="startScan()">▶ FULL SYSTEM SCAN</button>
+    <button class="btn red" id="fixBtn" onclick="fixThreats()" disabled>🧹 CLEAN THREATS</button>
+  </div>
+</div>
+
+<a href="index.html" class="home-link">← BACK TO PROJECT PRANK</a>
+
+<script>
+const THREAT_TYPES = [
+  'Trojan.Generic.${Math.floor(Math.random()*9999)}',
+  'Backdoor.Win32.${Math.floor(Math.random()*9999)}',
+  'Worm.AutoRun.${Math.floor(Math.random()*9999)}',
+  'Ransom.FileCrypt.${Math.floor(Math.random()*9999)}',
+  'Spyware.KeyLogger.${Math.floor(Math.random()*9999)}',
+  'Adware.Bundle.${Math.floor(Math.random()*9999)}',
+  'Rootkit.Agent.${Math.floor(Math.random()*9999)}',
+  'Miner.CoinHive.${Math.floor(Math.random()*9999)}',
+  'Exploit.CVE-2024-${Math.floor(Math.random()*9999)}',
+  'PUP.Optional.${Math.floor(Math.random()*9999)}'
+];
+const FILE_TYPES = ['system32.dll', 'config.exe', 'boot.ini', 'svchost.exe', 'winlogon.exe', 'explorer.exe', 'kernel32.dll', 'user32.dll', 'ntdll.dll', 'hal.dll', 'drivers.sys', 'tcpip.sys', 'usbhub.sys', 'vmouse.sys', 'atapi.sys', 'ntfs.sys', 'pci.sys', 'acpi.sys', 'wmiprvse.exe', 'spoolsv.exe', 'lsass.exe', 'services.exe', 'csrss.exe', 'smss.exe'];
+const PATHS = ['C:\\Windows\\System32\\', 'C:\\Windows\\', 'C:\\Program Files\\', 'C:\\Users\\Admin\\', 'C:\\', 'D:\\Backup\\', 'C:\\Temp\\'];
+
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function randNum(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
+
+let scanning = false;
+let cleaned = false;
+let scannedCount = 0;
+let infectedCount = 0;
+let cleanedCount = 0;
+let scanInterval = null;
+
+function addLog(msg, type='info') {
+  const log = document.getElementById('threatLog');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + type;
+  line.textContent = msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function startScan() {
+  if (scanning) return;
+  scanning = true;
+  cleaned = false;
+  scannedCount = 0;
+  infectedCount = 0;
+  cleanedCount = 0;
+  document.getElementById('scanBtn').disabled = true;
+  document.getElementById('fixBtn').disabled = true;
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('scanPct').textContent = '0%';
+  document.getElementById('scannedFiles').textContent = '0';
+  document.getElementById('infectedFiles').textContent = '0';
+  document.getElementById('cleanedFiles').textContent = '0';
+  document.getElementById('threatLevel').textContent = 'SCANNING';
+  document.getElementById('threatLevel').style.color = '#ffaa00';
+  document.getElementById('threatLog').innerHTML = '<div class="log-line info">// Initializing full system scan...</div>';
+
+  const PHASES = [
+    [0, 'Scanning system memory...', 1],
+    [15, 'Checking startup entries...', 1],
+    [30, 'Analyzing file system...', 3],
+    [45, 'Scanning registry hives...', 2],
+    [55, 'Inspecting network connections...', 2],
+    [65, 'Running heuristic analysis...', 3],
+    [80, 'Cross-referencing threat database...', 2],
+    [92, 'Finalizing scan results...', 1],
+  ];
+  let pct = 0;
+  let phaseIdx = 0;
+
+  addLog('Scanning drive C: — deep scan mode', 'info');
+  addLog('Threat signatures loaded: 2,847,331', 'info');
+
+  let threatTimer = null;
+
+  scanInterval = setInterval(() => {
+    pct += Math.random() * 1.2 + 0.2;
+    if (pct > 100) pct = 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('scanPct').textContent = Math.floor(pct) + '%';
+
+    if (phaseIdx < PHASES.length - 1 && pct >= PHASES[phaseIdx + 1][0]) {
+      phaseIdx++;
+      document.getElementById('scanPhase').textContent = PHASES[phaseIdx][1];
+    }
+
+    // Random file scan events
+    if (Math.random() > 0.4) {
+      scannedCount += randNum(10, 50);
+      document.getElementById('scannedFiles').textContent = scannedCount.toLocaleString();
+
+      if (Math.random() > 0.92) {
+        infectedCount++;
+        const file = rand(PATHS) + rand(FILE_TYPES);
+        const threat = rand(THREAT_TYPES);
+        document.getElementById('infectedFiles').textContent = infectedCount;
+        document.getElementById('threatLevel').textContent = infectedCount > 20 ? 'CRITICAL' : infectedCount > 10 ? 'HIGH' : infectedCount > 5 ? 'MEDIUM' : 'LOW';
+        if (infectedCount > 20) document.getElementById('threatLevel').style.color = '#ff2244';
+        else if (infectedCount > 5) document.getElementById('threatLevel').style.color = '#ffaa00';
+        addLog(`⚠ THREAT: ${file} — ${threat}`, 'threat');
+      }
+    }
+
+    if (pct >= 100) {
+      clearInterval(scanInterval);
+      scanning = false;
+      document.getElementById('scanPhase').textContent = 'SCAN COMPLETE';
+      addLog(`✓ Scan complete — ${scannedCount.toLocaleString()} files scanned`, 'clean');
+      addLog(`⚠ ${infectedCount} threat(s) detected`, infectedCount > 0 ? 'found' : 'clean');
+      if (infectedCount > 0) {
+        document.getElementById('fixBtn').disabled = false;
+        addLog('▶ Click "CLEAN THREATS" to remove infections', 'info');
+      } else {
+        addLog('✓ System is clean. No threats found.', 'clean');
+      }
+      document.getElementById('scanBtn').disabled = false;
+    }
+  }, 60);
+}
+
+function fixThreats() {
+  if (cleaned) return;
+  cleaned = true;
+  document.getElementById('fixBtn').disabled = true;
+  document.getElementById('scanBtn').disabled = true;
+  addLog('Initializing threat removal...', 'warn');
+
+  let removed = 0;
+  const fixInt = setInterval(() => {
+    if (removed >= infectedCount) {
+      clearInterval(fixInt);
+      cleanedCount = infectedCount;
+      document.getElementById('cleanedFiles').textContent = cleanedCount;
+      addLog(`✓ ${cleanedCount} threat(s) successfully removed!`, 'clean');
+      addLog('✓ System is now clean.', 'clean');
+      document.getElementById('threatLevel').textContent = 'CLEAN';
+      document.getElementById('threatLevel').style.color = '#00ff41';
+      document.getElementById('scanBtn').disabled = false;
+      infectedCount = 0;
+      document.getElementById('infectedFiles').textContent = '0';
+      return;
+    }
+    removed++;
+    document.getElementById('cleanedFiles').textContent = removed;
+    addLog(`  → Neutralized threat ${removed}/${infectedCount}`, 'clean');
+  }, 400);
+}
+</script>
+</body>
+</html>

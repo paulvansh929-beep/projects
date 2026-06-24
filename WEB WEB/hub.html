@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#080c10;--border:#1e3a2f;--green:#00ff88;--red:#ff2244;--orange:#ff8800;--text:#c9d1d9;--muted:#4a5568}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%}
+body{font-family:'Share Tech Mono',monospace;background:var(--bg);color:var(--text);padding:20px}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.hdr{text-align:center;padding:20px 0 10px}
+.hdr .logo{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.3);letter-spacing:4px}
+.hdr .sub{font-size:.6rem;color:var(--muted);letter-spacing:3px;margin-top:4px}
+.hdr .count{font-size:.5rem;color:#335544;margin-top:2px}
+.section{margin:16px 0 8px;font-size:.6rem;color:var(--muted);letter-spacing:2px;padding-left:4px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:20px}
+.card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:rgba(0,10,0,.3);transition:all .15s;text-decoration:none;color:var(--text)}
+.card:hover{border-color:var(--green);background:rgba(0,255,136,.05);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,255,136,.08)}
+.card .ico{font-size:1.5rem}
+.card .info{flex:1;min-width:0}
+.card .info .name{font-size:.6rem;color:var(--green)}
+.card .info .desc{font-size:.5rem;color:var(--muted);margin-top:1px}
+.card .tag{font-size:.4rem;color:var(--muted);background:rgba(255,255,255,.03);padding:2px 6px;border-radius:3px;border:1px solid rgba(255,255,255,.05)}
+.ftr{text-align:center;padding:20px;font-size:.5rem;color:var(--muted);border-top:1px solid var(--border);margin-top:20px}
+.ftr a{color:var(--green);text-decoration:none}
+.ftr a:hover{text-decoration:underline}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">🧰 PROJECT HUB</div>
+  <div class="sub">— ALL MODULES —</div>
+  <div class="count">PRANK OS v2.0</div>
+</div>
+
+<script>
+const PAGES=[
+  {ico:'🪟',name:'Windows 4'    ,desc:'Retro Fake OS'         ,url:'windows4_retro_fixed.html'},
+  {ico:'📱',name:'Number Hacker',desc:'Fake Phone Hack'       ,url:'corn.html'},
+  {ico:'💀',name:'BSOD'          ,desc:'Blue Screen of Death'  ,url:'bsod.html'},
+  {ico:'🛡️',name:'Defender'     ,desc:'Fake Antivirus'        ,url:'virus_scanner.html'},
+];
+const INLINE=[
+  {ico:'🔄',name:'Win Update'     ,desc:'Fake Updater'},
+  {ico:'📷',name:'Webcam Spy'     ,desc:'Fake Camera Feed'},
+  {ico:'💾',name:'Disk Formatter' ,desc:'Fake Format Tool'},
+  {ico:'🔐',name:'Fake Login'     ,desc:'PIN Prank'},
+  {ico:'💥',name:'Error Spam'     ,desc:'Endless Errors'},
+  {ico:'📝',name:'Notepad'        ,desc:'Fake Text Editor'},
+  {ico:'⚡',name:'Task Manager'   ,desc:'Fake Process List'},
+  {ico:'⚙️',name:'Settings'       ,desc:'System Settings'},
+  {ico:'ℹ️',name:'About'          ,desc:'System Info'},
+  {ico:'🌐',name:'Browser Hijack' ,desc:'Fake Hijack Alert'},
+  {ico:'💰',name:'Ransomware'     ,desc:'Fake Encryption'},
+  {ico:'🖨️',name:'Printer Spam'   ,desc:'Fake Print Flood'},
+  {ico:'📁',name:'File Explorer'  ,desc:'Fake File Browser'},
+  {ico:'💻',name:'Terminal'       ,desc:'Fake CMD'},
+  {ico:'🔢',name:'Calculator'     ,desc:'Wrong Math'},
+  {ico:'📋',name:'Registry Editor',desc:'Fake Regedit'},
+  {ico:'🚀',name:'Startup Programs',desc:'Fake Auto-start'},
+  {ico:'📡',name:'Net Monitor'    ,desc:'Fake Network Traffic'},
+];
+function render(){
+  const c=document.getElementById('container');
+  c.innerHTML=`
+    <div class="section">📂 STANDALONE PAGES <span style="color:#444;font-size:.5rem">(open in new page)</span></div>
+    <div class="grid">${PAGES.map(p=>`
+      <a class="card" href="${p.url}" target="_blank">
+        <span class="ico">${p.ico}</span>
+        <div class="info"><div class="name">${p.name}</div><div class="desc">${p.desc}</div></div>
+        <span class="tag">↗</span>
+      </a>
+    `).join('')}</div>
+    <div class="section">📦 INLINE PRANKS <span style="color:#444;font-size:.5rem">(open inside OS desktop)</span></div>
+    <div class="grid">${INLINE.map(p=>`
+      <a class="card" href="index.html">
+        <span class="ico">${p.ico}</span>
+        <div class="info"><div class="name">${p.name}</div><div class="desc">${p.desc}</div></div>
+        <span class="tag">⊞ OS</span>
+      </a>
+    `).join('')}</div>
+    <div class="ftr">🧰 <a href="index.html">Back to PRANK OS</a> &nbsp;|&nbsp; All modules are purely visual pranks</div>
+  `;
+}
+render();
+</script>
+<div id="container"></div>
+
+</body>
+</html>

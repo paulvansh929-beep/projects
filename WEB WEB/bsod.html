@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM CRASH // BSOD</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;cursor:default;}
+.bsod{background:#0000aa;color:#fff;width:100%;min-height:100vh;padding:60px 40px;position:relative;overflow:hidden;}
+.bsod-inner{max-width:750px;margin:0 auto;}
+.sad{font-size:48px;margin-bottom:20px;}
+h1{font-size:24px;font-weight:400;margin-bottom:30px;letter-spacing:1px;}
+.error-text{font-size:14px;line-height:1.8;margin-bottom:25px;font-family:'Consolas','Courier New',monospace;}
+.error-text p{margin-bottom:8px;}
+.error-code{font-size:13px;font-family:'Consolas','Courier New',monospace;color:#aaddff;margin-bottom:40px;}
+.progress-wrap{margin-top:30px;}
+.progress-label{font-size:13px;font-family:'Consolas','Courier New',monospace;margin-bottom:6px;}
+.progress-bar{height:3px;background:#fff;width:0%;transition:width 0.1s linear;}
+.countdown{font-size:11px;font-family:'Consolas','Courier New',monospace;color:#88bbff;margin-top:10px;}
+.crash-overlay{position:fixed;inset:0;background:#000;display:none;z-index:9999;}
+.crash-overlay.show{display:block;}
+.crash-text{color:#fff;font-family:'Consolas','Courier New',monospace;font-size:14px;padding:20px;line-height:2;animation:blink 0.5s infinite;}
+@keyframes blink{50%{opacity:0}}
+.fake-cursor{animation:blink 0.8s infinite;}
+.power-options{margin-top:40px;font-size:12px;color:#88bbff;}
+.power-options span{margin-right:20px;cursor:pointer;}
+.power-options span:hover{text-decoration:underline;color:#fff;}
+</style>
+</head>
+<body>
+<div class="bsod" id="bsodScreen">
+  <div class="bsod-inner">
+    <div class="sad">:(</div>
+    <h1>Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.</h1>
+    <div class="error-text">
+      <p><strong>Stop code:</strong> <span id="stopCode">CRITICAL_PROCESS_DIED</span></p>
+      <p><strong>What failed:</strong> <span id="failModule">ntoskrnl.exe</span></p>
+      <p>If you call a support person, give them this info:</p>
+    </div>
+    <div class="error-code" id="errorCodes">
+      STOP: 0x000000EF (0xFFFFF80000000000, 0x0000000000000000, 0x0000000000000000)
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">Collecting error info...</div>
+      <div class="progress-bar" id="progressBar"></div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+    <div class="power-options">
+      <span onclick="location.reload()">Press any key to restart</span>
+      <span onclick="location.href='index.html'">← Return to Project Prank</span>
+    </div>
+  </div>
+</div>
+<div class="crash-overlay" id="crashOverlay">
+  <div class="crash-text" id="crashText"></div>
+</div>
+
+<script>
+const STOP_CODES = [
+  'CRITICAL_PROCESS_DIED', 'SYSTEM_SERVICE_EXCEPTION', 'PAGE_FAULT_IN_NONPAGED_AREA',
+  'IRQL_NOT_LESS_OR_EQUAL', 'KERNEL_SECURITY_CHECK_FAILURE', 'DPC_WATCHDOG_VIOLATION',
+  'MEMORY_MANAGEMENT', 'BAD_SYSTEM_CONFIG_INFO', 'FATAL_SYSTEM_ERROR',
+  'NTFS_FILE_SYSTEM', 'KERNEL_AUTO_BOOST_INVALID', 'ATTEMPTED_WRITE_TO_READONLY_MEMORY'
+];
+const FAIL_MODULES = ['ntoskrnl.exe', 'hal.dll', 'ntdll.dll', 'win32k.sys', 'dxgkrnl.sys', 'tcpip.sys', 'usbport.sys'];
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// Set random stop code
+document.getElementById('stopCode').textContent = rand(STOP_CODES);
+document.getElementById('failModule').textContent = rand(FAIL_MODULES);
+
+// Animate progress bar
+let pct = 0;
+const bar = document.getElementById('progressBar');
+const label = document.getElementById('progressLabel');
+const countdown = document.getElementById('countdown');
+const STEPS = [
+  [0, 'Initializing crash dump...'],
+  [15, 'Writing memory to disk...'],
+  [30, 'Contacting system event handler...'],
+  [45, 'Gathering error context data...'],
+  [60, 'Verifying crash parameters...'],
+  [75, 'Preparing error report...'],
+  [90, 'Finalizing dump file...'],
+  [100, 'Restarting...']
+];
+let stepIdx = 0;
+
+setInterval(() => {
+  pct += Math.random() * 1.5 + 0.3;
+  if (pct > 100) pct = 100;
+  bar.style.width = pct + '%';
+
+  if (stepIdx < STEPS.length - 1 && pct >= STEPS[stepIdx + 1][0]) {
+    stepIdx++;
+    label.textContent = STEPS[stepIdx][1];
+  }
+
+  if (pct >= 100) {
+    countdown.textContent = 'Please wait. Restarting in 5...';
+    let sec = 5;
+    const iv = setInterval(() => {
+      sec--;
+      countdown.textContent = 'Please wait. Restarting in ' + sec + '...';
+      if (sec <= 0) { clearInterval(iv); location.reload(); }
+    }, 1000);
+    pct = -1; // stop interval
+  }
+}, 100);
+
+// Screen flicker effects
+setTimeout(() => {
+  document.body.style.background = '#0000aa';
+  setTimeout(() => { document.body.style.background = '#000'; }, 50);
+  setTimeout(() => { document.body.style.background = '#0000aa'; }, 100);
+}, 2000);
+
+// Glitch text overlay
+setTimeout(() => {
+  const ov = document.getElementById('crashOverlay');
+  const ct = document.getElementById('crashText');
+  ov.classList.add('show');
+  let hex = '';
+  const hexIV = setInterval(() => {
+    hex += '0' + Math.floor(Math.random()*16).toString(16).toUpperCase() + ' ';
+    ct.textContent = hex;
+    if (hex.length > 400) {
+      clearInterval(hexIV);
+      setTimeout(() => ov.classList.remove('show'), 500);
+    }
+  }, 30);
+}, 3000);
+</script>
+</body>
+</html>

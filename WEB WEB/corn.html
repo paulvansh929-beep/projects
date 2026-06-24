@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHONETR4CE // Fake Hacking Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --green: #00ff41;
+    --green-dim: #00aa2b;
+    --green-dark: #003b0f;
+    --bg: #000a01;
+    --panel: #010e03;
+    --border: #00ff4133;
+    --red: #ff003c;
+    --yellow: #ffe100;
+    --cyan: #00ffe1;
+    --text-dim: #4aff6a88;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Scanlines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* CRT flicker */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.5) 100%);
+    pointer-events: none;
+    z-index: 9998;
+    animation: flicker 8s infinite;
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.85; }
+    97% { opacity: 1; }
+    98% { opacity: 0.9; }
+    99% { opacity: 1; }
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-dim);
+    animation: pulse-glow 3s infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-dim); }
+    50% { text-shadow: 0 0 30px var(--green), 0 0 60px var(--green), 0 0 80px var(--green-dim); }
+  }
+
+  .header-status {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 6px;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
+
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    height: calc(100vh - 57px);
+  }
+
+  .panel {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 20px;
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--green-dim);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  /* Input panel */
+  .input-panel {
+    grid-row: 1 / 3;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .input-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--green-dim);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: #000;
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    padding: 10px 14px;
+    outline: none;
+    letter-spacing: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 12px var(--green-dim), inset 0 0 8px rgba(0,255,65,0.05);
+  }
+
+  input[type="text"]::placeholder { color: #1a5c28; }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .option:hover { border-color: var(--border); background: rgba(0,255,65,0.03); }
+
+  .option input[type="checkbox"] { display: none; }
+
+  .option-box {
+    width: 14px; height: 14px;
+    border: 1px solid var(--green-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    transition: border-color 0.15s;
+  }
+
+  .option input:checked ~ .option-box {
+    border-color: var(--green);
+    background: rgba(0,255,65,0.15);
+    color: var(--green);
+  }
+
+  .option input:checked ~ .option-box::after { content: '✓'; }
+
+  .option-label { font-size: 0.78rem; color: #7fff9a; }
+
+  .btn-hack {
+    width: 100%;
+    margin: 20px 0 0;
+    background: transparent;
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 14px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-hack::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+
+  .btn-hack:hover::before { transform: translateX(0); }
+  .btn-hack:hover { color: #000; }
+  .btn-hack span { position: relative; z-index: 1; }
+
+  .btn-hack:disabled {
+    border-color: var(--green-dim);
+    color: var(--green-dim);
+    cursor: not-allowed;
+  }
+  .btn-hack:disabled::before { display: none; }
+
+  /* Progress bars */
+  .stage {
+    margin-bottom: 12px;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+  }
+  .stage.active { opacity: 1; }
+  .stage.done { opacity: 0.6; }
+
+  .stage-name {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--green-dim);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .stage-name .pct { color: var(--green); }
+
+  .bar-bg {
+    height: 6px;
+    background: #001a05;
+    border: 1px solid var(--green-dark);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    box-shadow: 0 0 8px var(--green);
+    transition: width 0.05s linear;
+  }
+
+  /* Terminal / log */
+  .terminal {
+    background: #000;
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    padding: 14px;
+    overflow-y: auto;
+    height: 200px;
+    line-height: 1.6;
+  }
+
+  .log-line { margin-bottom: 2px; animation: fadein 0.15s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+  .log-line.info { color: var(--green); }
+  .log-line.warn { color: var(--yellow); }
+  .log-line.err  { color: var(--red); }
+  .log-line.sys  { color: var(--cyan); }
+  .log-line.dim  { color: var(--text-dim); }
+
+  /* Results panel */
+  .result-panel {
+    grid-column: 2;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .result-card {
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .result-card.revealed::before { opacity: 1; }
+
+  .card-label {
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--green-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-value {
+    font-size: 1rem;
+    color: var(--green);
+    letter-spacing: 1px;
+    min-height: 24px;
+    word-break: break-all;
+  }
+
+  .card-value.large { font-size: 1.3rem; font-weight: bold; }
+
+  .redacted {
+    background: #003b0f;
+    color: transparent;
+    user-select: none;
+    display: inline-block;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background: #003b0f; }
+    50% { background: #005a1a; }
+  }
+
+  /* Map fake */
+  .map-box {
+    grid-column: 1 / -1;
+    border: 1px solid var(--border);
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    background: #000501;
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .map-label {
+    position: absolute;
+    top: 12px; left: 16px;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--green-dim);
+  }
+
+  .ping-dot {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 20px var(--green);
+    transform: translate(-50%, -50%);
+    display: none;
+  }
+
+  .ping-ring {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--green);
+    transform: translate(-50%, -50%);
+    display: none;
+    animation: expand 1.5s infinite;
+  }
+
+  @keyframes expand {
+    from { width: 12px; height: 12px; opacity: 1; }
+    to { width: 80px; height: 80px; opacity: 0; margin-left: -34px; margin-top: -34px; }
+  }
+
+  .map-coords {
+    position: absolute;
+    bottom: 12px; right: 16px;
+    font-size: 0.65rem;
+    color: var(--green-dim);
+  }
+
+  /* Idle screen */
+  .idle-screen {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .idle-icon {
+    font-size: 3rem;
+    opacity: 0.2;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .disclaimer {
+    position: fixed;
+    bottom: 10px; right: 14px;
+    font-size: 0.55rem;
+    color: #1a4020;
+    letter-spacing: 1px;
+    text-align: right;
+    z-index: 100;
+  }
+
+  /* Glitch effect on title */
+  @keyframes glitch {
+    0% { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
+    10% { clip-path: inset(40% 0 50% 0); transform: translate(2px, 0); }
+    20% { clip-path: inset(80% 0 5% 0); transform: translate(-1px, 0); }
+    30% { clip-path: inset(10% 0 85% 0); transform: translate(0, 0); }
+    40% { clip-path: inset(60% 0 30% 0); transform: translate(1px, 0); }
+    100% { clip-path: inset(0 0 0 0); transform: translate(0, 0); }
+  }
+
+  .glitch-wrap { position: relative; display: inline-block; }
+  .glitch-wrap::before, .glitch-wrap::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+  }
+  .glitch-wrap::before {
+    color: #ff003c;
+    animation: glitch 6s infinite 0.3s;
+    opacity: 0.7;
+  }
+  .glitch-wrap::after {
+    color: #00ffe1;
+    animation: glitch 6s infinite 0.6s;
+    opacity: 0.5;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #000; }
+  ::-webkit-scrollbar-thumb { background: var(--green-dark); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green-dim); }
+
+  .warning-banner {
+    background: rgba(255,0,60,0.08);
+    border: 1px solid rgba(255,0,60,0.3);
+    color: var(--red);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    text-align: center;
+    margin: 12px 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo glitch-wrap" data-text="PHONETR4CE">PHONETR4CE</div>
+  <div class="header-status">
+    <div><span class="status-dot"></span> SECURE TUNNEL ACTIVE</div>
+    <div style="margin-top:3px; color: var(--cyan);">NODE: TOR-EXIT-7721 // VPN: ON</div>
+    <div style="margin-top:3px;" id="clock"></div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- LEFT: Input + stages -->
+  <div class="input-panel">
+    <div class="input-section">
+      <div class="panel-title">▸ Target Acquisition</div>
+      <label>Phone Number</label>
+      <input type="text" id="phoneInput" placeholder="+1 555 000 0000" maxlength="20">
+
+      <div class="warning-banner" style="margin: 12px 0 0;">⚠ SIMULATION ONLY — COMPLETELY FAKE</div>
+    </div>
+
+    <div class="input-section">
+      <div class="panel-title">▸ Attack Modules</div>
+      <div class="option-group">
+        <label class="option">
+          <input type="checkbox" checked>
+          <div class="option-box"></div>
+          <span class="option-label">OSINT Sweep</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" checked>
+          <div class="option-box"></div>
+          <span class="option-label">Carrier Triangulation</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" checked>
+          <div class="option-box"></div>
+          <span class="option-label">SS7 Protocol Exploit</span>
+        </label>
+        <label class="option">
+          <input type="checkbox">
+          <div class="option-box"></div>
+          <span class="option-label">Deep Web Lookup</span>
+        </label>
+        <label class="option">
+          <input type="checkbox">
+          <div class="option-box"></div>
+          <span class="option-label">Social Graph Analysis</span>
+        </label>
+        <label class="option">
+          <input type="checkbox">
+          <div class="option-box"></div>
+          <span class="option-label">SIM Swap Probe</span>
+        </label>
+      </div>
+      <button class="btn-hack" id="hackBtn" onclick="startHack()"><span id="btnText">▶ INITIATE TRACE</span></button>
+    </div>
+
+    <div class="input-section">
+      <div class="panel-title">▸ Progress</div>
+      <div id="stages">
+        <div class="stage" id="s1">
+          <div class="stage-name"><span>CARRIER LOOKUP</span><span class="pct" id="p1">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b1"></div></div>
+        </div>
+        <div class="stage" id="s2">
+          <div class="stage-name"><span>OSINT AGGREGATION</span><span class="pct" id="p2">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b2"></div></div>
+        </div>
+        <div class="stage" id="s3">
+          <div class="stage-name"><span>SS7 HANDSHAKE</span><span class="pct" id="p3">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b3"></div></div>
+        </div>
+        <div class="stage" id="s4">
+          <div class="stage-name"><span>GPS TRIANGULATION</span><span class="pct" id="p4">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b4"></div></div>
+        </div>
+        <div class="stage" id="s5">
+          <div class="stage-name"><span>DATA DECRYPTION</span><span class="pct" id="p5">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b5"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-section" style="flex:1;">
+      <div class="panel-title">▸ System Log</div>
+      <div class="terminal" id="terminal">
+        <div class="log-line dim">// Awaiting target input...</div>
+        <div class="log-line dim">// All systems nominal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Idle or Results -->
+  <div class="idle-screen" id="idleScreen">
+    <div class="idle-icon">📡</div>
+    <div>AWAITING TARGET</div>
+    <div style="font-size:0.6rem; color:#0d2e12;">ENTER PHONE NUMBER AND INITIATE TRACE</div>
+  </div>
+
+  <div class="result-panel" id="resultPanel" style="display:none;">
+    <div class="result-grid" id="resultGrid"></div>
+  </div>
+
+</div>
+
+<a href="index.html" style="position:fixed;bottom:10px;left:14px;color:#1a4020;font-size:0.6rem;font-family:'Share Tech Mono',monospace;letter-spacing:1px;z-index:100;text-decoration:none;border:1px solid #1a4020;padding:3px 10px;">← BACK TO PROJECT PRANK</a>
+<div class="disclaimer">⚠ THIS IS A FICTIONAL SIMULATOR. ALL DATA IS RANDOMLY GENERATED. ZERO REAL HACKING OCCURS.</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toUTCString().replace('GMT','UTC').split(' ').slice(1).join(' ');
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Fake data generators
+  const firstNames = ['Alex','Jordan','Sam','Morgan','Casey','Riley','Avery','Quinn','Taylor','Drew','Jamie','Skyler'];
+  const lastNames  = ['Chen','Novak','Petrov','Williams','Santos','Mueller','Okonkwo','Patel','Yamamoto','Reyes'];
+  const carriers   = ['Verizon Wireless','AT&T Mobility','T-Mobile USA','Sprint Corp','US Cellular','MetroPCS'];
+  const cities     = ['Chicago, IL','Austin, TX','Miami, FL','Seattle, WA','Denver, CO','Atlanta, GA','Boston, MA','Phoenix, AZ'];
+  const streets    = ['Maple St','Oak Ave','Sunset Blvd','River Rd','Pine St','Elm Dr','Market St','Highland Ave'];
+  const devices    = ['iPhone 15 Pro','Samsung Galaxy S24','Google Pixel 9','OnePlus 12','Motorola Edge+'];
+  const osVersions = ['iOS 17.4','Android 14','Android 13','iOS 16.7','HarmonyOS 4'];
+  const emails     = ['gmail.com','yahoo.com','outlook.com','protonmail.com','icloud.com'];
+  const socials    = ['Twitter/X','Instagram','LinkedIn','Facebook','TikTok','Snapchat'];
+  const imsi_prefix = ['310','311','312','316'];
+
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function randNum(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function randHex(len) {
+    let s = '';
+    for (let i = 0; i < len; i++) s += '0123456789ABCDEF'[randNum(0,15)];
+    return s;
+  }
+  function randIP() { return `${randNum(1,254)}.${randNum(1,254)}.${randNum(1,254)}.${randNum(1,254)}`; }
+  function randCoord(base, spread) { return (base + (Math.random() - 0.5) * spread).toFixed(6); }
+
+  function generateFakeData(phone) {
+    const first = rand(firstNames);
+    const last  = rand(lastNames);
+    const city  = rand(cities);
+    const lat   = randCoord(39.5, 10);
+    const lon   = randCoord(-98.5, 20);
+    return {
+      name:      `${first} ${last}`,
+      carrier:   rand(carriers),
+      imei:      `${randNum(100000,999999)}-${randNum(10,99)}-${randNum(100000,999999)}-${randNum(0,9)}`,
+      imsi:      `${rand(imsi_prefix)}${randNum(100,999)}${randNum(1000000,9999999)}`,
+      device:    rand(devices),
+      os:        rand(osVersions),
+      address:   `${randNum(100,9999)} ${rand(streets)}, ${city}`,
+      lat, lon,
+      ip:        randIP(),
+      mac:       `${randHex(2)}:${randHex(2)}:${randHex(2)}:${randHex(2)}:${randHex(2)}:${randHex(2)}`,
+      email:     `${first.toLowerCase()}.${last.toLowerCase()}${randNum(1,99)}@${rand(emails)}`,
+      social:    `${rand(socials)}, ${rand(socials)}`,
+      signalStr: `-${randNum(60,100)} dBm`,
+      tower:     `CELL-${randHex(4)}-${randNum(100,999)}`,
+      calls:     randNum(200, 8000),
+      smsCount:  randNum(500, 15000),
+      breach:    Math.random() > 0.4 ? `${randNum(1,4)} breach(es) detected` : 'No breaches found',
+    };
+  }
+
+  // Log system
+  function addLog(msg, type='info') {
+    const t = document.getElementById('terminal');
+    const line = document.createElement('div');
+    line.className = `log-line ${type}`;
+    const ts = new Date().toISOString().split('T')[1].split('.')[0];
+    line.textContent = `[${ts}] ${msg}`;
+    t.appendChild(line);
+    t.scrollTop = t.scrollHeight;
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function animateBar(barId, pctId, stageId, duration) {
+    return new Promise(resolve => {
+      document.getElementById(stageId).classList.add('active');
+      let pct = 0;
+      const interval = duration / 100;
+      const timer = setInterval(() => {
+        pct += randNum(1, 3);
+        if (pct >= 100) { pct = 100; clearInterval(timer); resolve(); }
+        document.getElementById(barId).style.width = pct + '%';
+        document.getElementById(pctId).textContent = pct + '%';
+      }, interval);
+    });
+  }
+
+  let hacking = false;
+
+  async function startHack() {
+    if (hacking) return;
+    const phone = document.getElementById('phoneInput').value.trim();
+    if (!phone || phone.length < 7) {
+      addLog('ERROR: Invalid target number.', 'err');
+      return;
+    }
+    hacking = true;
+    document.getElementById('hackBtn').disabled = true;
+    document.getElementById('btnText').textContent = '⏳ TRACING...';
+    document.getElementById('idleScreen').style.display = 'none';
+    document.getElementById('resultPanel').style.display = 'none';
+    document.getElementById('resultGrid').innerHTML = '';
+
+    // Reset stages
+    ['s1','s2','s3','s4','s5'].forEach(id => {
+      document.getElementById(id).className = 'stage';
+    });
+    ['b1','b2','b3','b4','b5'].forEach(id => {
+      document.getElementById(id).style.width = '0%';
+    });
+    ['p1','p2','p3','p4','p5'].forEach(id => {
+      document.getElementById(id).textContent = '0%';
+    });
+
+    // Clear terminal
+    document.getElementById('terminal').innerHTML = '';
+
+    const fakeData = generateFakeData(phone);
+
+    addLog(`Initiating trace on: ${phone}`, 'sys');
+    addLog(`Establishing encrypted tunnel via TOR...`, 'info');
+
+    // Stage 1
+    addLog(`Querying SS7 network nodes...`, 'info');
+    addLog(`Routing through proxy chain: 7 nodes`, 'dim');
+    await animateBar('b1','p1','s1', 1800);
+    document.getElementById('s1').classList.add('done');
+    addLog(`✓ Carrier identified: ${fakeData.carrier}`, 'sys');
+    addLog(`✓ IMSI extracted: ${fakeData.imsi}`, 'sys');
+
+    // Stage 2
+    addLog(`Running OSINT data aggregation...`, 'info');
+    addLog(`Scraping public records databases...`, 'dim');
+    await animateBar('b2','p2','s2', 2200);
+    document.getElementById('s2').classList.add('done');
+    addLog(`✓ Identity resolved: ${fakeData.name}`, 'sys');
+    addLog(`✓ Email: ${fakeData.email}`, 'sys');
+
+    // Stage 3
+    addLog(`Injecting SS7 MAP_ANY_TIME_INTERROGATION...`, 'warn');
+    addLog(`Spoofing HLR gateway response...`, 'warn');
+    await animateBar('b3','p3','s3', 2500);
+    document.getElementById('s3').classList.add('done');
+    addLog(`✓ Device fingerprint: ${fakeData.device}`, 'sys');
+    addLog(`✓ IMEI: ${fakeData.imei}`, 'sys');
+    addLog(`✓ Cell tower: ${fakeData.tower}`, 'sys');
+
+    // Stage 4
+    addLog(`Triangulating GPS from tower data...`, 'info');
+    addLog(`Cross-referencing cell tower DB...`, 'dim');
+    await animateBar('b4','p4','s4', 2000);
+    document.getElementById('s4').classList.add('done');
+    addLog(`✓ Location: ${fakeData.lat}, ${fakeData.lon}`, 'sys');
+    addLog(`✓ Address: ${fakeData.address}`, 'sys');
+
+    // Stage 5
+    addLog(`Decrypting metadata cache...`, 'warn');
+    addLog(`Bypassing encryption layer...`, 'warn');
+    await animateBar('b5','p5','s5', 1600);
+    document.getElementById('s5').classList.add('done');
+    addLog(`✓ TRACE COMPLETE — ${Object.keys(fakeData).length} fields extracted`, 'sys');
+    addLog(`Data compiled. Rendering report...`, 'info');
+    showResults(fakeData, phone);
+    hacking = false;
+    document.getElementById('hackBtn').disabled = false;
+    document.getElementById('btnText').textContent = '▶ RE-INITIATE TRACE';
+  }
+
+  function showResults(d, phone) {
+    const panel = document.getElementById('resultPanel');
+    const grid  = document.getElementById('resultGrid');
+    panel.style.display = 'block';
+
+    const fields = [
+      { label: 'Phone Number',     value: phone,          large: true },
+      { label: 'Full Name',        value: d.name,         large: true },
+      { label: 'Carrier',          value: d.carrier },
+      { label: 'Device',           value: d.device },
+      { label: 'OS Version',       value: d.os },
+      { label: 'IMEI',             value: d.imei },
+      { label: 'IMSI',             value: d.imsi },
+      { label: 'Signal Strength',  value: d.signalStr },
+      { label: 'Cell Tower',       value: d.tower },
+      { label: 'IP Address',       value: d.ip },
+      { label: 'MAC Address',      value: d.mac },
+      { label: 'Email',            value: d.email },
+      { label: 'Social Accounts',  value: d.social },
+      { label: 'Data Breaches',    value: d.breach },
+      { label: 'Total Calls (est)',value: d.calls.toLocaleString() },
+      { label: 'SMS Count (est)',  value: d.smsCount.toLocaleString() },
+    ];
+
+    // Map row
+    const mapRow = document.createElement('div');
+    mapRow.className = 'map-box';
+    mapRow.innerHTML = `
+      <div class="map-grid"></div>
+      <div class="map-label">▸ LIVE LOCATION FEED // GPS LOCK</div>
+      <div class="ping-dot" id="pingDot"></div>
+      <div class="ping-ring" id="pingRing"></div>
+      <div class="map-coords" id="mapCoords"></div>
+    `;
+    grid.appendChild(mapRow);
+
+    // Position ping dot randomly in map
+    setTimeout(() => {
+      const dot = document.getElementById('pingDot');
+      const ring = document.getElementById('pingRing');
+      const coords = document.getElementById('mapCoords');
+      const x = randNum(20, 80);
+      const y = randNum(20, 75);
+      dot.style.left = x + '%';
+      dot.style.top  = y + '%';
+      ring.style.left = x + '%';
+      ring.style.top  = y + '%';
+      dot.style.display = 'block';
+      ring.style.display = 'block';
+      coords.textContent = `LAT: ${d.lat}  LON: ${d.lon}`;
+    }, 100);
+
+    // Address card full width
+    const addrCard = document.createElement('div');
+    addrCard.className = 'result-card';
+    addrCard.style.gridColumn = '1 / -1';
+    addrCard.innerHTML = `<div class="card-label">Last Known Address</div><div class="card-value large">${d.address}</div>`;
+    grid.appendChild(addrCard);
+
+    // Animate field cards in
+    fields.forEach((f, i) => {
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.innerHTML = `<div class="card-label">${f.label}</div><div class="card-value ${f.large?'large':''}" id="rv${i}"><span class="redacted">${'█'.repeat(f.value.length)}</span></div>`;
+      grid.appendChild(card);
+
+      setTimeout(() => {
+        document.getElementById(`rv${i}`).innerHTML = f.value;
+        card.classList.add('revealed');
+      }, i * 120 + 200);
+    });
+  }
+</script>
+
+</body>
+</html>

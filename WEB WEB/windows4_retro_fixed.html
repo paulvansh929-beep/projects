@@ -1,0 +1,406 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',monospace;font-size:12px;}
+#os{width:100%;height:100vh;min-height:400px;background:#008080;position:relative;overflow:hidden;cursor:default;display:block;}
+
+.raised{border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;}
+.sunken{border:2px solid;border-color:#808080 #ffffff #ffffff #808080;}
+
+/* Icons */
+.dicon{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px;width:72px;}
+.dicon .dimg{width:36px;height:36px;font-size:28px;display:flex;align-items:center;justify-content:center;}
+.dicon .dlbl{color:#fff;font-size:11px;text-align:center;text-shadow:1px 1px 2px #000;line-height:1.3;word-break:break-word;}
+.dicon:hover .dimg{outline:1px dotted #fff;background:rgba(0,0,128,0.4);}
+.dicon.sel .dimg{background:rgba(0,0,128,0.6);outline:1px dotted #fff;}
+.dicon.sel .dlbl{background:#000080;}
+
+/* Taskbar */
+#taskbar{position:absolute;bottom:0;left:0;right:0;height:30px;background:#c0c0c0;
+  border-top:2px solid #ffffff;display:flex;align-items:center;padding:0 2px;gap:2px;z-index:500;}
+#startbtn{background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;
+  height:24px;padding:0 8px;cursor:pointer;font-weight:bold;font-size:12px;
+  display:flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0;}
+#startbtn:active{border-color:#808080 #fff #fff #808080;}
+#tbarea{display:flex;gap:2px;flex:1;overflow:hidden;min-width:0;}
+.tbb{background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;
+  height:22px;padding:0 6px;cursor:pointer;font-size:11px;
+  display:flex;align-items:center;max-width:100px;overflow:hidden;white-space:nowrap;flex-shrink:0;}
+.tbb:active,.tbb.on{border-color:#808080 #fff #fff #808080;background:#b8b8b8;}
+#tray{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080;
+  height:22px;padding:0 6px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;}
+
+/* Start Menu — FIXED SIZE, not full screen */
+#smenu{
+  position:absolute;bottom:30px;left:0;
+  width:180px;  /* fixed width */
+  background:#c0c0c0;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  display:none;z-index:9000;
+  /* no height:100%, no flex:1 */
+}
+#smenu.open{display:flex;flex-direction:row;}
+.sm-side{width:20px;background:#808080;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sm-side span{color:#c0c0c0;font-size:11px;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;white-space:nowrap;}
+.sm-list{flex:1;}
+.smi{padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;color:#000;white-space:nowrap;}
+.smi:hover{background:#000080;color:#fff;}
+.smi .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.sm-sep{height:1px;background:#808080;margin:2px 3px;border-bottom:1px solid #fff;}
+
+/* Windows */
+.win{position:absolute;background:#c0c0c0;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  display:flex;flex-direction:column;}
+.wtb{height:20px;background:#000080;display:flex;align-items:center;
+  padding:1px 2px;gap:2px;cursor:move;flex-shrink:0;}
+.wtb.off{background:#808080;}
+.wtico{font-size:11px;}
+.wtitle{color:#fff;font-size:11px;font-weight:bold;flex:1;overflow:hidden;white-space:nowrap;}
+.wbtns{display:flex;gap:1px;}
+.wb{width:16px;height:14px;background:#c0c0c0;border:1.5px solid;
+  border-color:#fff #808080 #808080 #fff;font-size:10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-weight:bold;color:#000;flex-shrink:0;}
+.wb:active{border-color:#808080 #fff #fff #808080;}
+.wbody{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* Menubar */
+.mbar{background:#c0c0c0;border-bottom:1px solid #808080;display:flex;padding:1px;flex-shrink:0;}
+.mbar span{padding:1px 5px;cursor:pointer;}
+.mbar span:hover{background:#000080;color:#fff;}
+
+/* Notepad */
+textarea.npad{flex:1;border:2px inset #808080;outline:none;padding:4px;
+  font-family:'Courier New',monospace;font-size:12px;color:#000;background:#fff;resize:none;width:100%;}
+
+/* Calculator */
+.cdisp{margin:4px;padding:3px 6px;background:#fff;border:2px inset #808080;
+  font-size:18px;text-align:right;color:#000;font-family:'Courier New',monospace;}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px 4px 4px;}
+.cb{padding:5px 2px;border:2px solid;border-color:#fff #808080 #808080 #fff;
+  background:#c0c0c0;font-size:12px;cursor:pointer;font-weight:bold;text-align:center;}
+.cb:active{border-color:#808080 #fff #fff #808080;}
+.cb.op{background:#d8d8d8;}
+.cb.eq{background:#000080;color:#fff;}
+
+/* Paint */
+.pbar{background:#c0c0c0;border-bottom:1px solid #808080;padding:2px 3px;
+  display:flex;align-items:center;gap:3px;flex-wrap:wrap;flex-shrink:0;}
+.pt{width:22px;height:22px;border:2px solid;border-color:#fff #808080 #808080 #fff;
+  background:#c0c0c0;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.pt.on,.pt:active{border-color:#808080 #fff #fff #808080;background:#b0b0b0;}
+.csw{width:14px;height:14px;border:1px solid #808080;cursor:pointer;flex-shrink:0;}
+
+/* Explorer */
+.exside{width:110px;border-right:2px solid #808080;background:#c0c0c0;overflow-y:auto;flex-shrink:0;}
+.exnode{padding:3px 5px;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;color:#000;}
+.exnode:hover{background:#000080;color:#fff;}
+.exmain{flex:1;background:#fff;border:2px inset #808080;padding:4px;
+  display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:auto;}
+.fi{width:60px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:3px;cursor:pointer;font-size:11px;text-align:center;color:#000;}
+.fi:hover{background:#000080;color:#fff;}
+.fi .ico{font-size:24px;}
+
+/* Error */
+.ebox{position:absolute;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;width:280px;z-index:9999;}
+.ebody{padding:10px;display:flex;gap:8px;align-items:flex-start;color:#000;}
+.eico{font-size:28px;flex-shrink:0;}
+.efoot{padding:5px;border-top:1px solid #808080;text-align:center;}
+.efoot button{padding:3px 18px;border:2px solid;border-color:#fff #808080 #808080 #fff;
+  background:#c0c0c0;font-size:12px;cursor:pointer;font-family:'Courier New',monospace;}
+.efoot button:active{border-color:#808080 #fff #fff #808080;}
+</style>
+
+<a href="index.html" style="position:absolute;top:0;left:0;z-index:9999;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;color:#000;font-size:11px;font-family:'Courier New',monospace;padding:1px 6px;text-decoration:none;">← HOME</a>
+<div id="os">
+  <!-- Icons -->
+  <div class="dicon" style="top:8px;left:8px" ondblclick="oNotepad()" onclick="selIcon(this)"><div class="dimg">📝</div><div class="dlbl">Notepad</div></div>
+  <div class="dicon" style="top:86px;left:8px" ondblclick="oPaint()" onclick="selIcon(this)"><div class="dimg">🎨</div><div class="dlbl">Paint</div></div>
+  <div class="dicon" style="top:164px;left:8px" ondblclick="oExplorer()" onclick="selIcon(this)"><div class="dimg">🖥️</div><div class="dlbl">My Computer</div></div>
+  <div class="dicon" style="top:242px;left:8px" ondblclick="oCalc()" onclick="selIcon(this)"><div class="dimg">🔢</div><div class="dlbl">Calculator</div></div>
+  <div class="dicon" style="top:320px;left:8px" ondblclick="oIE()" onclick="selIcon(this)"><div class="dimg">🌐</div><div class="dlbl">Internet W4</div></div>
+  <div class="dicon" style="top:398px;left:8px" ondblclick="oRecycle()" onclick="selIcon(this)"><div class="dimg">🗑️</div><div class="dlbl">Recycle Bin</div></div>
+
+  <!-- Start Menu (fixed size) -->
+  <div id="smenu">
+    <div class="sm-side"><span>Windows 4</span></div>
+    <div class="sm-list">
+      <div class="smi" onclick="cS();oNotepad()"><span class="ic">📝</span>Notepad</div>
+      <div class="smi" onclick="cS();oPaint()"><span class="ic">🎨</span>Paint</div>
+      <div class="smi" onclick="cS();oCalc()"><span class="ic">🔢</span>Calculator</div>
+      <div class="smi" onclick="cS();oExplorer()"><span class="ic">🖥️</span>My Computer</div>
+      <div class="sm-sep"></div>
+      <div class="smi" onclick="cS();oControl()"><span class="ic">⚙️</span>Control Panel</div>
+      <div class="smi" onclick="cS();oIE()"><span class="ic">🌐</span>Internet W4</div>
+      <div class="sm-sep"></div>
+      <div class="smi" onclick="cS();mkErr('Shut Down','Are you sure you want to shut down Windows 4?')"><span class="ic">🔌</span>Shut Down...</div>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <div id="taskbar">
+    <button id="startbtn" onclick="toggleS()">⊞ <b>Start</b></button>
+    <div id="tbarea"></div>
+    <div id="tray"><span>🔊</span><span id="clk"></span></div>
+  </div>
+</div>
+
+<script>
+const os=document.getElementById('os');
+let zt=10,ws={},tbs={};
+
+// Clock
+function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+tick();setInterval(tick,1000);
+
+// Icon select
+function selIcon(el){document.querySelectorAll('.dicon').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');}
+os.addEventListener('click',e=>{
+  if(!e.target.closest('.dicon'))document.querySelectorAll('.dicon').forEach(d=>d.classList.remove('sel'));
+  if(!e.target.closest('#smenu')&&!e.target.closest('#startbtn'))cS();
+});
+
+// Start menu
+function toggleS(){document.getElementById('smenu').classList.toggle('open');}
+function cS(){document.getElementById('smenu').classList.remove('open');}
+
+// Make window
+function mkWin(id,ico,title,w,h,x,y,html){
+  if(ws[id]){foc(id);return;}
+  const el=document.createElement('div');
+  el.className='win';el.id='w'+id;
+  // clamp position
+  const oh=os.offsetHeight-30;
+  const ox2=os.offsetWidth;
+  x=Math.max(0,Math.min(x,ox2-w));
+  y=Math.max(0,Math.min(y,oh-h));
+  el.style.cssText=`width:${w}px;height:${h}px;left:${x}px;top:${y}px;z-index:${++zt}`;
+  el.innerHTML=`<div class="wtb" id="wtb${id}"><span class="wtico">${ico}</span><span class="wtitle"> ${title}</span>
+    <div class="wbtns">
+      <div class="wb" onclick="minW('${id}')">_</div>
+      <div class="wb" onclick="maxW('${id}')">□</div>
+      <div class="wb" onclick="clW('${id}')">✕</div>
+    </div></div>
+    <div class="wbody">${html}</div>`;
+  os.appendChild(el);
+  ws[id]={el,min:false,maxed:false,sv:null};
+  addTb(id,ico+' '+title);
+  el.addEventListener('mousedown',()=>foc(id));
+  dragW(id);
+}
+
+function foc(id){
+  if(!ws[id])return;
+  ws[id].el.style.zIndex=++zt;
+  document.querySelectorAll('.wtb').forEach(t=>t.classList.add('off'));
+  const tb=document.getElementById('wtb'+id);if(tb)tb.classList.remove('off');
+  Object.values(tbs).forEach(b=>b.classList.remove('on'));
+  if(tbs[id])tbs[id].classList.add('on');
+}
+function clW(id){if(!ws[id])return;ws[id].el.remove();if(tbs[id])tbs[id].remove();delete ws[id];delete tbs[id];}
+function minW(id){ws[id].el.style.display='none';ws[id].min=true;if(tbs[id])tbs[id].classList.remove('on');}
+function maxW(id){
+  const w=ws[id].el,oh=os.offsetHeight-30,ow=os.offsetWidth;
+  if(!ws[id].maxed){ws[id].sv={l:w.style.left,t:w.style.top,w:w.style.width,h:w.style.height};
+    w.style.left='0';w.style.top='0';w.style.width=ow+'px';w.style.height=oh+'px';ws[id].maxed=true;}
+  else{const s=ws[id].sv;w.style.left=s.l;w.style.top=s.t;w.style.width=s.w;w.style.height=s.h;ws[id].maxed=false;}
+}
+function addTb(id,lbl){
+  const b=document.createElement('button');b.className='tbb on';b.textContent=lbl.slice(0,12);
+  b.onclick=()=>{if(ws[id]&&ws[id].min){ws[id].el.style.display='flex';ws[id].min=false;foc(id);}else foc(id);};
+  document.getElementById('tbarea').appendChild(b);tbs[id]=b;
+  Object.values(tbs).forEach(b2=>{if(b2!==b)b2.classList.remove('on');});
+}
+function dragW(id){
+  const tb=document.getElementById('wtb'+id);let ox=0,oy=0;
+  tb.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('wb'))return;
+    foc(id);
+    const r=ws[id].el.getBoundingClientRect(),pr=os.getBoundingClientRect();
+    ox=e.clientX-(r.left-pr.left);oy=e.clientY-(r.top-pr.top);
+    function mm(e2){
+      const nx=e2.clientX-pr.left-ox,ny=e2.clientY-pr.top-oy;
+      ws[id].el.style.left=Math.max(0,Math.min(nx,pr.width-ws[id].el.offsetWidth))+'px';
+      ws[id].el.style.top=Math.max(0,Math.min(ny,pr.height-54))+'px';
+    }
+    function mu(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);}
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);e.preventDefault();
+  });
+}
+
+// === Apps ===
+
+function oNotepad(){
+  mkWin('np','📝','Notepad',380,280,90,50,`
+    <div class="mbar"><span>File</span><span>Edit</span><span>Format</span><span>Help</span></div>
+    <textarea class="npad">Welcome to Notepad - Windows 4
+
+Type your text here...</textarea>`);
+}
+
+function oCalc(){
+  mkWin('cl','🔢','Calculator',190,230,200,80,`
+    <div class="cdisp" id="cd">0</div>
+    <div class="cgrid" id="cg"></div>`);
+  let expr='';const disp=document.getElementById('cd');
+  const rows=[['C','±','%','÷'],['7','8','9','×'],['4','5','6','–'],['1','2','3','+'],[null,'0','.','=']];
+  const g=document.getElementById('cg');
+  rows.forEach(r=>r.forEach(b=>{
+    const btn=document.createElement('button');
+    btn.className='cb'+(b&&'÷×–+'.includes(b)?' op':'')+(b==='='?' eq':'');
+    btn.textContent=b||'';
+    if(!b){btn.style.visibility='hidden';}
+    btn.onclick=()=>{
+      if(!b)return;
+      if(b==='C'){expr='';disp.textContent='0';}
+      else if(b==='='){try{let v=Function('"use strict";return('+expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/–/g,'-')+')')();disp.textContent=parseFloat(v.toFixed(8));expr=''+parseFloat(v.toFixed(8));}catch{disp.textContent='Error';expr='';}}
+      else if(b==='±'){try{expr=''+(-parseFloat(expr));disp.textContent=expr;}catch{}}
+      else if(b==='%'){try{expr=''+(parseFloat(expr)/100);disp.textContent=expr;}catch{}}
+      else{expr+=b;disp.textContent=expr.slice(-14);}
+    };
+    g.appendChild(btn);
+  }));
+}
+
+function oPaint(){
+  mkWin('pt','🎨','Paint',460,320,60,20,`
+    <div class="pbar">
+      <button class="pt on" id="ptp" onclick="spT('p')" title="Pen">✏️</button>
+      <button class="pt" id="ptl" onclick="spT('l')" title="Line">╱</button>
+      <button class="pt" id="ptr" onclick="spT('r')" title="Rect">▭</button>
+      <button class="pt" id="pte" onclick="spT('e')" title="Eraser">🧹</button>
+      <span style="color:#808080;margin:0 2px">|</span>
+      <input type="range" min="1" max="18" value="3" id="psz" style="width:50px">
+      <span style="color:#808080;margin:0 2px">|</span>
+      ${['#000','#fff','#c0c0c0','#808080','#f00','#800000','#ff0','#808000','#0f0','#008000','#0ff','#008080','#00f','#000080','#f0f','#800080'].map(c=>`<div class="csw" style="background:${c}" onclick="spC('${c}')"></div>`).join('')}
+      <span style="color:#808080;margin:0 2px">|</span>
+      <button class="pt" onclick="cpC()" title="Clear">🗑️</button>
+    </div>
+    <div style="flex:1;background:#808080;padding:2px;overflow:hidden;">
+      <canvas id="pc" style="cursor:crosshair;display:block;background:#fff;"></canvas>
+    </div>`);
+  setTimeout(()=>{
+    const c=document.getElementById('pc');if(!c)return;
+    const p=c.parentElement;c.width=p.clientWidth-4;c.height=p.clientHeight-4;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    let draw=false,tool='p',col='#000',sz=3,sx=0,sy=0,snap=null;
+    window.spT=t=>{tool=t;['p','l','r','e'].forEach(k=>{const el=document.getElementById('pt'+k);if(el)el.classList.remove('on');});const el=document.getElementById('pt'+t);if(el)el.classList.add('on');};
+    window.spC=c2=>col=c2;
+    window.cpC=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);};
+    document.getElementById('psz').oninput=e=>sz=e.target.value;
+    c.onmousedown=e=>{draw=true;const r=c.getBoundingClientRect();sx=e.clientX-r.left;sy=e.clientY-r.top;
+      if(tool==='p'||tool==='e'){ctx.beginPath();ctx.moveTo(sx,sy);}
+      if(tool==='l'||tool==='r')snap=ctx.getImageData(0,0,c.width,c.height);};
+    c.onmousemove=e=>{if(!draw)return;const r=c.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;
+      ctx.strokeStyle=tool==='e'?'#fff':col;ctx.lineWidth=sz;ctx.lineCap='round';
+      if(tool==='p'||tool==='e'){ctx.lineTo(cx,cy);ctx.stroke();}
+      else if(tool==='l'&&snap){ctx.putImageData(snap,0,0);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(cx,cy);ctx.stroke();}
+      else if(tool==='r'&&snap){ctx.putImageData(snap,0,0);ctx.strokeRect(sx,sy,cx-sx,cy-sy);}};
+    c.onmouseup=c.onmouseleave=()=>{draw=false;snap=null;};
+  },80);
+}
+
+function oExplorer(){
+  mkWin('ex','🖥️','My Computer',380,260,110,60,`
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="exside">
+        <div class="exnode" onclick="loadDrive('c')">🖥️ (C:)</div>
+        <div class="exnode" onclick="loadDrive('d')">💾 (D:)</div>
+        <div class="exnode">📀 (E:)</div>
+        <div class="exnode" style="padding-left:14px" onclick="loadDrive('docs')">📁 Documents</div>
+        <div class="exnode" style="padding-left:14px" onclick="loadDrive('pics')">📁 Pictures</div>
+        <div class="exnode" style="padding-left:14px" onclick="loadDrive('sys')">📁 Windows</div>
+      </div>
+      <div class="exmain" id="exm">
+        <div class="fi" ondblclick="oNotepad()"><span class="ico">📝</span>readme.txt</div>
+        <div class="fi" ondblclick="oNotepad()"><span class="ico">📄</span>config.sys</div>
+        <div class="fi" ondblclick="oPaint()"><span class="ico">🖼️</span>logo.bmp</div>
+        <div class="fi" ondblclick="oCalc()"><span class="ico">⚙️</span>calc.exe</div>
+        <div class="fi" ondblclick="feErr('setup.exe')"><span class="ico">📦</span>setup.exe</div>
+        <div class="fi" ondblclick="feErr('win4.dll')"><span class="ico">📎</span>win4.dll</div>
+      </div>
+    </div>`);
+  window.loadDrive=d=>{
+    const m=document.getElementById('exm');if(!m)return;
+    const data={c:[['📝','readme.txt','oNotepad()'],['📄','autoexec.bat','oNotepad()'],['📁','Windows',''],['📁','Program Files',''],['⚙️','win4.exe','feErr("win4.exe")']],
+      d:[['🎵','music.mp3','feErr("music.mp3")'],['🎬','movie.avi','feErr("movie.avi")'],['📀','backup.iso','feErr("backup.iso")']],
+      docs:[['📄','letter.txt','oNotepad()'],['📄','notes.txt','oNotepad()'],['📊','report.xls','feErr("report.xls")']],
+      pics:[['🖼️','photo.bmp','oPaint()'],['🖼️','scan.bmp','oPaint()']],
+      sys:[['⚙️','kernel32.dll','feErr("kernel32.dll")'],['📄','win.ini','oNotepad()'],['⚙️','user.exe','feErr("user.exe")']],
+    };
+    m.innerHTML=(data[d]||data.c).map(([i,n,a])=>`<div class="fi" ondblclick="${a||''}"><span class="ico">${i}</span>${n}</div>`).join('');
+  };
+  window.feErr=n=>mkErr('Cannot Open','Windows cannot open "'+n+'".\nNo program associated\nwith this file type.');
+}
+
+function oIE(){
+  mkWin('ie','🌐','Internet W4',420,280,130,50,`
+    <div class="mbar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <div style="background:#c0c0c0;padding:2px;display:flex;align-items:center;gap:2px;border-bottom:1px solid #808080;flex-shrink:0;">
+      <button class="pt" style="width:auto;padding:1px 5px;">◀</button>
+      <button class="pt" style="width:auto;padding:1px 5px;">▶</button>
+      <button class="pt" style="width:auto;padding:1px 5px;">🔄</button>
+      <input style="flex:1;border:2px inset #808080;padding:2px 4px;background:#fff;min-width:0;" value="http://www.windows4.net">
+      <button class="pt" style="width:auto;padding:1px 6px;">Go</button>
+    </div>
+    <div style="flex:1;background:#fff;padding:12px;overflow:auto;color:#000;">
+      <h2 style="color:#000080;font-size:16px;border-bottom:2px solid #000080;margin-bottom:8px;">🌐 Cannot find server</h2>
+      <p style="margin-bottom:6px;"><b>The page cannot be displayed.</b></p>
+      <p style="color:#808080;font-size:11px;margin-bottom:8px;">The server could not be found. Please try:<br></p>
+      <p style="font-size:11px;">• Check the modem cable<br>• Click 🔄 Refresh<br>• Make sure dial-up is connected<br>• Try again in 56k minutes</p>
+    </div>`);
+}
+
+function oRecycle(){
+  mkWin('rb','🗑️','Recycle Bin',300,180,160,110,`
+    <div class="mbar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <div style="flex:1;background:#fff;border:2px inset #808080;display:flex;align-items:center;justify-content:center;color:#808080;flex-direction:column;gap:6px;">
+      <span style="font-size:36px;">🗑️</span><span>Recycle Bin is empty.</span>
+    </div>`);
+}
+
+function oControl(){
+  mkWin('cp','⚙️','Control Panel',320,240,100,70,`
+    <div class="mbar"><span>File</span><span>View</span><span>Help</span></div>
+    <div style="flex:1;background:#fff;border:2px inset #808080;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:auto;">
+      ${[['🖥️','Display'],['🔊','Sound'],['🖨️','Printers'],['🖱️','Mouse'],['⌨️','Keyboard'],['🌐','Network'],['⏰','Date/Time'],['🔌','Power'],['🧩','Programs']].map(([i,n])=>`<div class="fi" ondblclick="mkErr('${n}','The ${n} control panel\nis not available.')"><span class="ico">${i}</span>${n}</div>`).join('')}
+    </div>`);
+}
+
+// Error box
+let ec=0;
+function mkErr(title,msg){
+  ec++;
+  const d=document.createElement('div');d.className='ebox';
+  d.style.cssText=`left:${70+ec*15}px;top:${70+ec*15}px;z-index:${++zt}`;
+  const eid='eb'+ec;d.id=eid;
+  d.innerHTML=`<div class="wtb" id="etb${ec}"><span class="wtico">⚠️</span><span class="wtitle"> ${title}</span>
+    <div class="wbtns"><div class="wb" onclick="document.getElementById('${eid}').remove()">✕</div></div></div>
+    <div class="ebody"><span class="eico">🛑</span><span>${msg.replace(/\n/g,'<br>')}</span></div>
+    <div class="efoot"><button onclick="document.getElementById('${eid}').remove()">OK</button></div>`;
+  os.appendChild(d);
+  d.addEventListener('mousedown',()=>d.style.zIndex=++zt);
+  // drag
+  const tb=document.getElementById('etb'+ec);let ox=0,oy=0;
+  tb.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('wb'))return;
+    const r=d.getBoundingClientRect(),pr=os.getBoundingClientRect();
+    ox=e.clientX-(r.left-pr.left);oy=e.clientY-(r.top-pr.top);
+    function mm(e2){d.style.left=(e2.clientX-pr.left-ox)+'px';d.style.top=(e2.clientY-pr.top-oy)+'px';}
+    function mu(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);}
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);e.preventDefault();
+  });
+}
+
+// Handle F11 / fullscreen resize — reflow maximized windows
+window.addEventListener('resize', () => {
+  Object.entries(ws).forEach(([id, w]) => {
+    if (w.maxed) {
+      const oh = os.offsetHeight - 30;
+      const ow = os.offsetWidth;
+      w.el.style.width = ow + 'px';
+      w.el.style.height = oh + 'px';
+    }
+  });
+});
+</script>

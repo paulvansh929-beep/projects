@@ -1,0 +1,14 @@
+{
+  "name": "Project Prank OS",
+  "short_name": "Prank OS",
+  "description": "A harmless prank operating system simulator",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#080c10",
+  "theme_color": "#00ff88",
+  "orientation": "any",
+  "icons": [
+    { "src": "Title photos/PHMTOS.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "Title photos/PHMTOS.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
